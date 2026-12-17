@@ -1,0 +1,62 @@
+
+package com.parth.firstmod;
+
+import java.util.function.Function;
+
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.equipment.ArmorMaterials;
+import net.minecraft.world.item.equipment.ArmorType;
+
+public class ModItems {
+
+    private ModItems() {}
+
+    private static ResourceKey<Item> createKey(String name) {
+        return ResourceKey.create(
+                Registries.ITEM,
+                FirstMod.id(name)
+        );
+    }
+
+    private static Item register(
+            String name,
+            Function<Item.Properties, Item> factory,
+            Item.Properties properties
+    ) {
+        ResourceKey<Item> key = createKey(name);
+
+        Item item = factory.apply(properties.setId(key));
+
+        return Registry.register(
+                BuiltInRegistries.ITEM,
+                key,
+                item
+        );
+    }
+
+    public static final Item LEGENDARY_CORE = register(
+            "legendary_core",
+            Item::new,
+            new Item.Properties()
+    );
+
+    public static final Item DRAGON_CROWN = register(
+            "dragon_crown",
+            Item::new,
+            new Item.Properties()
+                    .stacksTo(1)
+                    .humanoidArmor(
+                            ArmorMaterials.NETHERITE,
+                            ArmorType.HELMET
+                    )
+    );
+
+    public static void initialize() {
+        FirstMod.LOGGER.info("Registering Legendary Equipment items!");
+    }
+}
