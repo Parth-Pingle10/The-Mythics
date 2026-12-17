@@ -23,6 +23,9 @@
       "minecraft:unbreakable": {},
       "minecraft:damage_resistant": {
         "types": "#minecraft:is_explosion"
+      },
+      "minecraft:custom_data": {
+        "firstmod_legendary_id": "legendary_axe"
       }
     }
   }
