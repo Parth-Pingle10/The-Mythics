@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/dragon_egg",
+  "textures": {
+    "layer0": "minecraft:block/dragon_egg"
+  }
+}

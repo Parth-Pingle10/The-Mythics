@@ -39,12 +39,46 @@ public class ModItems {
         );
     }
 
+    // OLD CORE - KEEPING IT TEMPORARILY
     public static final Item LEGENDARY_CORE = register(
             "legendary_core",
             Item::new,
             new Item.Properties()
     );
 
+    // EQUIPMENT CORES
+    public static final Item WEAPON_CORE = register(
+            "weapon_core",
+            Item::new,
+            new Item.Properties()
+    );
+
+    public static final Item ARMOR_CORE = register(
+            "armor_core",
+            Item::new,
+            new Item.Properties()
+    );
+
+    // SPECIAL MACE CORES
+    public static final Item DENSITY_CORE = register(
+            "density_core",
+            Item::new,
+            new Item.Properties()
+    );
+
+    public static final Item BREACH_CORE = register(
+            "breach_core",
+            Item::new,
+            new Item.Properties()
+    );
+
+    public static final Item GOD_CORE = register(
+            "god_core",
+            Item::new,
+            new Item.Properties()
+    );
+
+    // DRAGON CROWN
     public static final Item DRAGON_CROWN = register(
             "dragon_crown",
             Item::new,

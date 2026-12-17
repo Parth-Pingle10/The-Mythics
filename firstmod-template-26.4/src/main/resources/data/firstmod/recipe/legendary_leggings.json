@@ -8,7 +8,7 @@
   ],
   "key": {
     "T": "minecraft:netherite_upgrade_smithing_template",
-    "C": "firstmod:legendary_core",
+    "C": "firstmod:armor_core",
     "N": "minecraft:netherite_ingot",
     "D": "minecraft:diamond_leggings"
   },
