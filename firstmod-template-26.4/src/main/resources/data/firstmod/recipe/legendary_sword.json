@@ -1,0 +1,29 @@
+
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "TWT",
+    "NDN",
+    "NNN"
+  ],
+  "key": {
+    "T": "minecraft:netherite_upgrade_smithing_template",
+    "W": "firstmod:weapon_core",
+    "N": "minecraft:netherite_ingot",
+    "D": "minecraft:diamond_sword"
+  },
+  "result": {
+    "id": "minecraft:netherite_sword",
+    "count": 1,
+    "components": {
+      "minecraft:enchantments": {
+        "minecraft:sharpness": 6
+      },
+      "minecraft:unbreakable": {},
+      "minecraft:damage_resistant": {
+        "types": "#minecraft:is_explosion"
+      }
+    }
+  }
+}

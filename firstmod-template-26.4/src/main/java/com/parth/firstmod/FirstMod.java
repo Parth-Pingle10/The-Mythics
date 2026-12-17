@@ -20,6 +20,7 @@ public class FirstMod implements ModInitializer {
 		ModItems.initialize();
 		DragonCrownPowers.initialize();
 
+
 		LOGGER.info("Legendary Equipment Mod Loaded!");
 	}
 
