@@ -1,0 +1,28 @@
+
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "HGH",
+    "DRB",
+    "NRN"
+  ],
+  "key": {
+    "H": "minecraft:heavy_core",
+    "G": "firstmod:god_core",
+    "D": "firstmod:density_core",
+    "B": "firstmod:breach_core",
+    "N": "minecraft:netherite_ingot",
+    "R": "minecraft:breeze_rod"
+  },
+  "result": {
+    "id": "minecraft:mace",
+    "count": 1,
+    "components": {
+      "minecraft:enchantments": {
+        "minecraft:density": 5,
+        "minecraft:breach": 4
+      }
+    }
+  }
+}
