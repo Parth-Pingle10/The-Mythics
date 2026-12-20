@@ -8,7 +8,8 @@
 		"LegendaryCraftingResultMixin",
 		"LegendaryQuickMoveMixin",
 		"LegendaryPlayerRecoveryMixin",
-		"LegendaryItemEntityMixin"
+		"LegendaryItemEntityMixin",
+		"PlayerHeadDropMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

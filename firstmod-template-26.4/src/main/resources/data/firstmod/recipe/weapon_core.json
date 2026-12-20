@@ -1,0 +1,20 @@
+
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PSP",
+    "DND",
+    "PSP"
+  ],
+  "key": {
+    "P": "minecraft:player_head",
+    "S": "minecraft:wither_skeleton_skull",
+    "D": "minecraft:diamond",
+    "N": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "firstmod:weapon_core",
+    "count": 1
+  }
+}

@@ -7,10 +7,13 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.ResolvableProfile;
 
 public class ModItems {
 
@@ -39,14 +42,12 @@ public class ModItems {
         );
     }
 
-    // OLD CORE - KEEPING IT TEMPORARILY
     public static final Item LEGENDARY_CORE = register(
             "legendary_core",
             Item::new,
             new Item.Properties()
     );
 
-    // EQUIPMENT CORES
     public static final Item WEAPON_CORE = register(
             "weapon_core",
             Item::new,
@@ -59,7 +60,6 @@ public class ModItems {
             new Item.Properties()
     );
 
-    // SPECIAL MACE CORES
     public static final Item DENSITY_CORE = register(
             "density_core",
             Item::new,
@@ -78,7 +78,15 @@ public class ModItems {
             new Item.Properties()
     );
 
-    // DRAGON CROWN
+    public static final Item GOLDEN_HEAD = register(
+            "golden_head",
+            GoldenHeadItem::new,
+            new Item.Properties()
+                    .stacksTo(64)
+                    .food(new FoodProperties(4, 9.6f, true))
+                    .component(DataComponents.PROFILE, GoldenHeadTextures.PROFILE)
+    );
+
     public static final Item DRAGON_CROWN = register(
             "dragon_crown",
             Item::new,

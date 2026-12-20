@@ -1,0 +1,19 @@
+
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BPB",
+    "PHP",
+    "BPB"
+  ],
+  "key": {
+    "B": "minecraft:breeze_rod",
+    "P": "minecraft:player_head",
+    "H": "minecraft:heavy_core"
+  },
+  "result": {
+    "id": "firstmod:density_core",
+    "count": 1
+  }
+}
