@@ -5,7 +5,10 @@
 	"mixins": [
 		"ExampleMixin",
 		"LegendaryCraftingMixin",
-		"LegendaryCraftingResultMixin"
+		"LegendaryCraftingResultMixin",
+		"LegendaryQuickMoveMixin",
+		"LegendaryPlayerRecoveryMixin",
+		"LegendaryItemEntityMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
