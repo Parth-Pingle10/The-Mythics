@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:block/heavy_core",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:block/heavy_core"
+    "layer0": "firstmod:item/density_core"
   }
 }
