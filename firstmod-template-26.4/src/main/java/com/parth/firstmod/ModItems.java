@@ -8,12 +8,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.equipment.ArmorType;
-import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.component.Consumables;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.food.FoodProperties;
 
 public class ModItems {
 
@@ -84,7 +81,10 @@ public class ModItems {
             new Item.Properties()
                     .stacksTo(64)
                     .food(new FoodProperties(4, 9.6f, true))
-                    .component(DataComponents.PROFILE, GoldenHeadTextures.PROFILE)
+                    .component(
+                            DataComponents.PROFILE,
+                            GoldenHeadTextures.PROFILE
+                    )
     );
 
     public static final Item DRAGON_CROWN = register(
@@ -93,8 +93,11 @@ public class ModItems {
             new Item.Properties()
                     .stacksTo(1)
                     .humanoidArmor(
-                            ArmorMaterials.NETHERITE,
+                            DragonCrownArmorMaterial.INSTANCE,
                             ArmorType.HELMET
+                    )
+                    .durability(
+                            ArmorType.HELMET.getDurability(37)
                     )
     );
 
