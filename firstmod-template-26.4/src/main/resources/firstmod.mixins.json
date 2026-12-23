@@ -4,11 +4,13 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"ExampleMixin",
+		"BlockModGiveMixin",
 		"LegendaryCraftingMixin",
 		"LegendaryCraftingResultMixin",
-		"LegendaryQuickMoveMixin",
-		"LegendaryPlayerRecoveryMixin",
 		"LegendaryItemEntityMixin",
+		"LegendaryPlayerRecoveryMixin",
+		"LegendaryQuickMoveMixin",
+		"HideModGiveSuggestionsMixin",
 		"PlayerHeadDropMixin"
 	],
 	"injectors": {

@@ -1,0 +1,21 @@
+
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "NCN",
+    "HTH",
+    "ITI"
+  ],
+  "key": {
+    "N": "minecraft:nether_star",
+    "C": "minecraft:conduit",
+    "H": "minecraft:heart_of_the_sea",
+    "T": "minecraft:trident",
+    "I": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "firstmod:legendary_trident",
+    "count": 1
+  }
+}

@@ -116,10 +116,35 @@ public final class LegendarySpawnCommand {
                                                 return Command.SINGLE_SUCCESS;
                                             }))
 
-                                    // GIVE LEGENDARY ITEMS
+                                    // GIVE ALL MOD ITEMS
                                     .then(Commands.literal("give")
+
                                             .then(Commands.literal("dragon_crown")
                                                     .executes(context -> give(context, "dragon_crown")))
+
+                                            .then(Commands.literal("golden_head")
+                                                    .executes(context -> give(context, "golden_head")))
+
+                                            .then(Commands.literal("legendary_core")
+                                                    .executes(context -> give(context, "legendary_core")))
+
+                                            .then(Commands.literal("weapon_core")
+                                                    .executes(context -> give(context, "weapon_core")))
+
+                                            .then(Commands.literal("armor_core")
+                                                    .executes(context -> give(context, "armor_core")))
+
+                                            .then(Commands.literal("density_core")
+                                                    .executes(context -> give(context, "density_core")))
+
+                                            .then(Commands.literal("breach_core")
+                                                    .executes(context -> give(context, "breach_core")))
+
+                                            .then(Commands.literal("god_core")
+                                                    .executes(context -> give(context, "god_core")))
+
+                                            .then(Commands.literal("legendary_trident")
+                                                    .executes(context -> give(context, "legendary_trident")))
 
                                             .then(Commands.literal("legendary_helmet")
                                                     .executes(context -> give(context, "legendary_helmet")))
@@ -174,8 +199,12 @@ public final class LegendarySpawnCommand {
 
                                     // RESET SPECIFIC CLAIM
                                     .then(Commands.literal("resetclaim")
+
                                             .then(Commands.literal("dragon_crown")
                                                     .executes(context -> resetClaim(context, "dragon_crown")))
+
+                                            .then(Commands.literal("legendary_trident")
+                                                    .executes(context -> resetClaim(context, "legendary_trident")))
 
                                             .then(Commands.literal("legendary_helmet")
                                                     .executes(context -> resetClaim(context, "legendary_helmet")))
@@ -212,10 +241,6 @@ public final class LegendarySpawnCommand {
         );
     }
 
-    /**
-     * Creates the exact ItemStack defined by the corresponding recipe result.
-     * Admin spawning intentionally does not change the permanent claim registry.
-     */
     private static int give(
             CommandContext<CommandSourceStack> context,
             String id
@@ -243,11 +268,11 @@ public final class LegendarySpawnCommand {
                             .createSerializationContext(JsonOps.INSTANCE),
                     JsonParser.parseString(itemJson)
             ).getOrThrow();
+
         } catch (Exception exception) {
             context.getSource().sendFailure(
                     Component.literal(
                             "Could not create Legendary item: " + id
-                                    + ". Check the item components."
                     )
             );
 
@@ -280,9 +305,6 @@ public final class LegendarySpawnCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    /**
-     * These are the result stacks from the actual Legendary recipe JSON files.
-     */
     private static String getLegendaryItemJson(String id) {
 
         return switch (id) {
@@ -294,6 +316,57 @@ public final class LegendarySpawnCommand {
                       "components": {
                         "minecraft:custom_data": {
                           "firstmod_legendary_id": "dragon_crown"
+                        }
+                      }
+                    }
+                    """;
+
+            case "golden_head" -> """
+                    {
+                      "id": "firstmod:golden_head",
+                      "count": 1
+                    }
+                    """;
+
+            case "legendary_core" -> """
+                    {"id":"firstmod:legendary_core","count":1}
+                    """;
+
+            case "weapon_core" -> """
+                    {"id":"firstmod:weapon_core","count":1}
+                    """;
+
+            case "armor_core" -> """
+                    {"id":"firstmod:armor_core","count":1}
+                    """;
+
+            case "density_core" -> """
+                    {"id":"firstmod:density_core","count":1}
+                    """;
+
+            case "breach_core" -> """
+                    {"id":"firstmod:breach_core","count":1}
+                    """;
+
+            case "god_core" -> """
+                    {"id":"firstmod:god_core","count":1}
+                    """;
+
+            case "legendary_trident" -> """
+                    {
+                      "id": "firstmod:legendary_trident",
+                      "count": 1,
+                      "components": {
+                        "minecraft:enchantments": {
+                          "minecraft:impaling": 5,
+                          "minecraft:unbreaking": 3
+                        },
+                        "minecraft:unbreakable": {},
+                        "minecraft:damage_resistant": {
+                          "types": "#minecraft:is_explosion"
+                        },
+                        "minecraft:custom_data": {
+                          "firstmod_legendary_id": "legendary_trident"
                         }
                       }
                     }

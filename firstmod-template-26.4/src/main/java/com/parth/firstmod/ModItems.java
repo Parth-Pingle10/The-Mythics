@@ -101,6 +101,13 @@ public class ModItems {
                     )
     );
 
+    public static final Item LEGENDARY_TRIDENT = register(
+            "legendary_trident",
+            Item::new,
+            new Item.Properties()
+                    .stacksTo(1)
+    );
+
     public static void initialize() {
         FirstMod.LOGGER.info("Registering Legendary Equipment items!");
     }
