@@ -317,9 +317,15 @@ public class LegendaryRegistry extends SavedData {
     }
 
     // Read the unique legendary ID from an item.
+
     public static String getLegendaryId(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return "";
+        }
+
+        // Recognize the Legendary Trident.
+        if (LegendaryTrident.isLegendary(stack)) {
+            return "legendary_trident";
         }
 
         var customData = stack.get(
@@ -333,4 +339,5 @@ public class LegendaryRegistry extends SavedData {
         return customData.copyTag()
                 .getStringOr("firstmod_legendary_id", "");
     }
+
 }

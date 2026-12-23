@@ -25,7 +25,7 @@
       },
       "minecraft:unbreakable": {},
       "minecraft:damage_resistant": {
-        "types": "#minecraft:is_explosion"
+        "types": "#firstmod:legendary_resistant"
       },
       "minecraft:custom_data": {
         "firstmod_legendary_id": "god_mace"
