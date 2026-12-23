@@ -15,7 +15,28 @@
     "I": "minecraft:netherite_ingot"
   },
   "result": {
-    "id": "firstmod:legendary_trident",
-    "count": 1
+    "id": "minecraft:trident",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Legendary Trident",
+        "color": "gold",
+        "italic": false
+      },
+      "minecraft:custom_data": {
+        "firstmod_legendary_trident": 1
+      },
+      "minecraft:enchantments": {
+        "minecraft:impaling": 5,
+        "minecraft:riptide": 3
+      },
+      "minecraft:lore": [
+        {
+          "text": "Hold in hand to Riptide anytime, even without water.",
+          "color": "gray",
+          "italic": false
+        }
+      ]
+    }
   }
 }

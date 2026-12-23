@@ -352,25 +352,28 @@ public final class LegendarySpawnCommand {
                     {"id":"firstmod:god_core","count":1}
                     """;
 
+
             case "legendary_trident" -> """
-                    {
-                      "id": "firstmod:legendary_trident",
-                      "count": 1,
-                      "components": {
-                        "minecraft:enchantments": {
-                          "minecraft:impaling": 5,
-                          "minecraft:unbreaking": 3
-                        },
-                        "minecraft:unbreakable": {},
-                        "minecraft:damage_resistant": {
-                          "types": "#minecraft:is_explosion"
-                        },
-                        "minecraft:custom_data": {
-                          "firstmod_legendary_id": "legendary_trident"
-                        }
-                      }
-                    }
-                    """;
+        {
+          "id": "minecraft:trident",
+          "count": 1,
+          "components": {
+            "minecraft:custom_data": {
+              "firstmod_legendary_id": "legendary_trident"
+            },
+            "minecraft:enchantments": {
+              "minecraft:impaling": 5,
+              "minecraft:riptide": 3,
+              "minecraft:unbreaking": 3
+            },
+            "minecraft:unbreakable": {},
+            "minecraft:damage_resistant": {
+              "types": "#minecraft:is_explosion"
+            }
+          }
+        }
+        """;
+
 
             case "legendary_helmet" -> """
                     {

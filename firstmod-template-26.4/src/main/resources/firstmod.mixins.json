@@ -11,7 +11,10 @@
 		"LegendaryPlayerRecoveryMixin",
 		"LegendaryQuickMoveMixin",
 		"HideModGiveSuggestionsMixin",
-		"PlayerHeadDropMixin"
+		"LegendaryTridentMixin",
+		"PlayerHeadDropMixin",
+		"LegendaryTridentDamageMixin",
+		"LegendaryTridentWaterCritMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

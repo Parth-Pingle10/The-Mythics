@@ -6,6 +6,8 @@ import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+
+import net.minecraft.world.item.TridentItem;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -101,12 +103,7 @@ public class ModItems {
                     )
     );
 
-    public static final Item LEGENDARY_TRIDENT = register(
-            "legendary_trident",
-            Item::new,
-            new Item.Properties()
-                    .stacksTo(1)
-    );
+
 
     public static void initialize() {
         FirstMod.LOGGER.info("Registering Legendary Equipment items!");
