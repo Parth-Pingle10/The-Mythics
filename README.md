@@ -4,6 +4,27 @@
 
 ---
 
+## Downloads
+
+| Download | Target Environment | Description |
+| :--- | :--- | :--- |
+| [`releases/The-Mythics-Client.jar`](releases/The-Mythics-Client.jar) | **Client** (and Singleplayer/LAN) | Fabric client mod with the custom 3D Dragon Crown renderer, built-in custom item textures, and synchronized Mythics gameplay. |
+| [`releases/The-Mythics-Server.jar`](releases/The-Mythics-Server.jar) | **Dedicated Server** | Authoritative server-side Fabric mod using vanilla-compatible item markers so vanilla clients can join. |
+
+### Compatibility & Requirements
+- **Minecraft:** `26.4` (`~26.4`)
+- **Fabric Loader:** `>=0.20.1`
+- **Fabric API:** `0.169.4+26.4` (`*`)
+- **Java:** `25` or newer
+
+### Which JAR Should You Install?
+- **On a Dedicated Server:** Install **`The-Mythics-Server.jar`** (plus Fabric API `0.169.4+26.4`) into the server's `mods/` folder.
+- **On a Client:**
+  - **Vanilla Clients:** Can join a `The-Mythics-Server.jar` server **without** installing `The-Mythics-Client.jar`, Fabric Loader, or Fabric API. To see custom item textures on a vanilla client, enable [`server mod/firstmod-resourcepack.zip`](server%20mod/firstmod-resourcepack.zip) (either via `server.properties` or manually in `.minecraft/resourcepacks/`).
+  - **Fabric Clients / Singleplayer:** Install **`The-Mythics-Client.jar`** (plus Fabric Loader `>=0.20.1` and Fabric API `0.169.4+26.4`) into `.minecraft/mods/` for the custom 3D Dragon Crown armor model, built-in custom item textures without needing the resource pack, or singleplayer/LAN play.
+
+---
+
 ## 1. About The Mythics
 
 ### Major Features
@@ -36,7 +57,7 @@ This repository contains two independently buildable Fabric projects:
 ### Dedicated Server (`server mod`)
 1. Install **Fabric Loader** (`>=0.20.1`) for Minecraft `26.4` on your server.
 2. Place **Fabric API** (`0.169.4+26.4`) into the server's `mods/` folder.
-3. Build or copy `server mod/build/libs/firstmod-1.0.0.jar` into the server's `mods/` folder.
+3. Copy [`releases/The-Mythics-Server.jar`](releases/The-Mythics-Server.jar) (or `server mod/build/libs/firstmod-1.0.0.jar`) into the server's `mods/` folder.
 4. Start the server once, then configure an admin recovery location in-game using `/Mythics setspawn` (recommended).
 
 #### Server Resource Pack Distribution (Recommended for Vanilla Clients)
@@ -48,7 +69,7 @@ Vanilla clients do not need Fabric or the client mod to join a `server mod` serv
 > **Note:** Players joining a `server mod` server with a **vanilla client** do **not** need Fabric API or `client mod`. Install `client mod` if you want the custom 3D Dragon Crown model on players' heads, built-in custom textures without needing the resource pack, or singleplayer/LAN play.
 1. Install **Fabric Loader** (`>=0.20.1`) for Minecraft `26.4`.
 2. Install **Fabric API** (`0.169.4+26.4`) in `.minecraft/mods/`.
-3. Place `client mod/build/libs/firstmod-1.0.0.jar` into `.minecraft/mods/`.
+3. Copy [`releases/The-Mythics-Client.jar`](releases/The-Mythics-Client.jar) (or `client mod/build/libs/firstmod-1.0.0.jar`) into `.minecraft/mods/`.
 
 ---
 
