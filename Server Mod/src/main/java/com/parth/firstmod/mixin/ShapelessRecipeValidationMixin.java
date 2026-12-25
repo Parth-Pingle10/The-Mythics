@@ -3,6 +3,7 @@ package com.parth.firstmod.mixin;
 import com.parth.firstmod.ModItems;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
@@ -67,6 +68,9 @@ public abstract class ShapelessRecipeValidationMixin {
         if (!ModItems.isDragonCrown(resultStack)) {
             return;
         }
+
+        resultStack.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
+        resultStack.remove(DataComponents.DAMAGE);
 
         for (ItemStack stack : input.items()) {
             if (stack.is(Items.NETHERITE_HELMET)) {

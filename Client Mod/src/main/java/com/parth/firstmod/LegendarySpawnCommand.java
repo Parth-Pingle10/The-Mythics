@@ -407,6 +407,7 @@ public final class LegendarySpawnCommand {
                           "equip_sound": "minecraft:item.armor.equip_netherite",
                           "asset_id": "firstmod:dragon_crown"
                         },
+                        "minecraft:unbreakable": {},
                         "minecraft:custom_data": {
                           "firstmod_item": "dragon_crown",
                           "firstmod_legendary_id": "dragon_crown"
