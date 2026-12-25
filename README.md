@@ -6,10 +6,10 @@
 
 ## Downloads
 
-| Download | Target Environment | Description |
-| :--- | :--- | :--- |
-| [`releases/The-Mythics-Client.jar`](releases/The-Mythics-Client.jar) | **Client** (and Singleplayer/LAN) | Fabric client mod with the custom 3D Dragon Crown renderer, built-in custom item textures, and synchronized Mythics gameplay. |
-| [`releases/The-Mythics-Server.jar`](releases/The-Mythics-Server.jar) | **Dedicated Server** | Authoritative server-side Fabric mod using vanilla-compatible item markers so vanilla clients can join. |
+- **[Download The Mythics – Client](releases/The-Mythics-Client.jar)** — Fabric client mod (also supports singleplayer/LAN) with the custom 3D Dragon Crown renderer, built-in custom item textures, and synchronized Mythics gameplay.
+- **[Download The Mythics – Server](releases/The-Mythics-Server.jar)** — Authoritative server-side Fabric mod using vanilla-compatible item markers so vanilla clients can join.
+
+> **Direct Public Downloads Note:** These links currently point to the local `releases/` folder in this repository. On GitHub, relative repository links open the file view in the browser rather than triggering a direct download. To enable one-click public downloads, publish a **GitHub Release** on `Parth-Pingle10/first-mod`, upload `The-Mythics-Client.jar` and `The-Mythics-Server.jar` as release assets, and replace the links above with the resulting GitHub Release asset URLs.
 
 ### Compatibility & Requirements
 - **Minecraft:** `26.4` (`~26.4`)
