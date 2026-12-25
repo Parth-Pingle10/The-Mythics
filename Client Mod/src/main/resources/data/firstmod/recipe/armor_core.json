@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "EPE",
+    "PWP",
+    "EPE"
+  ],
+  "key": {
+    "E": "minecraft:echo_shard",
+    "P": "minecraft:player_head",
+    "W": "minecraft:disc_fragment_5"
+  },
+  "result": {
+    "id": "minecraft:diamond",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Armor Core",
+        "color": "aqua",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "Used to craft legendary armor.",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_model_data": {
+        "strings": ["armor_core"]
+      },
+      "minecraft:enchantment_glint_override": true,
+      "minecraft:custom_data": {
+        "firstmod_item": "armor_core"
+      }
+    }
+  }
+}

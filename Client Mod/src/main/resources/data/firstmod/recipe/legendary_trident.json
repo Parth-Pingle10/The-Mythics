@@ -1,0 +1,57 @@
+
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "NCN",
+    "HTH",
+    "ITI"
+  ],
+  "key": {
+    "N": "minecraft:nether_star",
+    "C": "minecraft:conduit",
+    "H": "minecraft:heart_of_the_sea",
+    "T": "minecraft:trident",
+    "I": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "minecraft:trident",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Legendary Trident",
+        "color": "#00E5FF",
+        "italic": false
+      },
+      "minecraft:custom_data": {
+        "firstmod_legendary_trident": 1,
+        "firstmod_legendary_id": "legendary_trident"
+      },
+      "minecraft:enchantments": {
+        "minecraft:impaling": 5,
+        "minecraft:riptide": 3
+      },
+      "minecraft:unbreakable": {},
+      "minecraft:damage_resistant": {
+        "types": "#firstmod:legendary_resistant"
+      },
+      "minecraft:lore": [
+        {
+          "text": "Riptide works without water or rain.",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "Impaling V adds melee damage.",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "Attacking enemies in water deals critical hits.",
+          "color": "gray",
+          "italic": false
+        }
+      ]
+    }
+  }
+}

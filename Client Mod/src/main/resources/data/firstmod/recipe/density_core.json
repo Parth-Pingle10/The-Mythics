@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DPD",
+    "OHO",
+    "PNP"
+  ],
+  "key": {
+    "D": "minecraft:enchanted_book",
+    "P": "minecraft:player_head",
+    "O": "minecraft:ominous_trial_key",
+    "H": "minecraft:heavy_core",
+    "N": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "minecraft:heavy_core",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Density Core",
+        "color": "dark_purple",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "Used to unlock the powerful Density enchantment upgrade.",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_model_data": {
+        "strings": ["density_core"]
+      },
+      "minecraft:enchantment_glint_override": true,
+      "minecraft:custom_data": {
+        "firstmod_item": "density_core"
+      }
+    }
+  }
+}

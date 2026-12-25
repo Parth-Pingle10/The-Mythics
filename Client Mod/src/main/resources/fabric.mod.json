@@ -1,0 +1,41 @@
+{
+	"schemaVersion": 1,
+	"id": "firstmod",
+	"version": "${version}",
+	"name": "The Mythics",
+	"description": "The Mythics: Client-side rendering and full Mythics gameplay compatibility.",
+	"authors": [
+		"Me!"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/firstmod/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.parth.firstmod.FirstMod"
+		],
+		"client": [
+			"com.parth.firstmod.client.FirstModClient"
+		],
+		"fabric-datagen": [
+			"com.parth.firstmod.client.FirstModDataGenerator"
+		]
+	},
+	"mixins": [
+		"firstmod.mixins.json",
+		{
+			"config": "firstmod.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

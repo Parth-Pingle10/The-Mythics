@@ -1,0 +1,40 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PSP",
+    "DND",
+    "PSP"
+  ],
+  "key": {
+    "P": "minecraft:player_head",
+    "S": "minecraft:wither_skeleton_skull",
+    "D": "minecraft:diamond_block",
+    "N": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "minecraft:blaze_rod",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Weapon Core",
+        "color": "red",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "Used to craft powerful legendary weapons.",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_model_data": {
+        "strings": ["weapon_core"]
+      },
+      "minecraft:enchantment_glint_override": true,
+      "minecraft:custom_data": {
+        "firstmod_item": "weapon_core"
+      }
+    }
+  }
+}

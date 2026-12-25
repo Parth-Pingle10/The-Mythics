@@ -1,0 +1,76 @@
+
+{
+  "textures": {
+    "all": "firstmod:item/golden_head",
+    "particle": "firstmod:item/golden_head"
+  },
+  "elements": [
+    {
+      "from": [4, 4, 4],
+      "to": [12, 12, 12],
+      "faces": {
+        "north": {
+          "uv": [2, 4, 4, 8],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [6, 4, 8, 8],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [0, 4, 2, 8],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [4, 4, 6, 8],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [2, 0, 4, 4],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [4, 0, 6, 4],
+          "texture": "#all"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [75, 45, 0],
+      "translation": [0, 2, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [75, 45, 0],
+      "translation": [0, 2, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 45, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 225, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "gui": {
+      "rotation": [30, 225, 0],
+      "translation": [0, 0, 0],
+      "scale": [1.0, 1.0, 1.0]
+    },
+    "ground": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 2, 0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "fixed": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.7, 0.7, 0.7]
+    }
+  }
+}

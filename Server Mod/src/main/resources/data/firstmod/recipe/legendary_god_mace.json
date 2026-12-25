@@ -1,0 +1,40 @@
+
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "HGH",
+    "DRB",
+    "NRN"
+  ],
+  "key": {
+    "H": "minecraft:heavy_core",
+    "G": "minecraft:nether_star",
+    "D": "minecraft:heavy_core",
+    "B": "minecraft:echo_shard",
+    "N": "minecraft:netherite_ingot",
+    "R": "minecraft:breeze_rod"
+  },
+  "result": {
+    "id": "minecraft:mace",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": {
+        "text": "God Mace",
+        "color": "#F43F5E",
+        "italic": false
+      },
+      "minecraft:enchantments": {
+        "minecraft:density": 5,
+        "minecraft:breach": 4
+      },
+      "minecraft:unbreakable": {},
+      "minecraft:damage_resistant": {
+        "types": "#firstmod:legendary_resistant"
+      },
+      "minecraft:custom_data": {
+        "firstmod_legendary_id": "god_mace"
+      }
+    }
+  }
+}

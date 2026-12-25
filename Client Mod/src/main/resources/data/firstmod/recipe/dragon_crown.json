@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:netherite_helmet",
+    "minecraft:dragon_egg"
+  ],
+  "result": {
+    "id": "minecraft:netherite_helmet",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Dragon Crown",
+        "color": "gold",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "Grants +10 bonus hearts and enhances other legendary armor.",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_model_data": {
+        "strings": ["dragon_crown"]
+      },
+      "minecraft:equippable": {
+        "slot": "head",
+        "equip_sound": "minecraft:item.armor.equip_netherite",
+        "asset_id": "firstmod:dragon_crown"
+      },
+      "minecraft:custom_data": {
+        "firstmod_item": "dragon_crown",
+        "firstmod_legendary_id": "dragon_crown"
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+	"required": true,
+	"package": "com.parth.firstmod.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"ExampleMixin",
+		"BlockModGiveMixin",
+		"GoldenHeadBlockPlaceMixin",
+		"LegendaryCraftingMixin",
+		"LegendaryCraftingResultMixin",
+		"LegendaryItemEntityMixin",
+		"LegendaryPlayerRecoveryMixin",
+		"LegendaryQuickMoveMixin",
+		"HideModGiveSuggestionsMixin",
+		"LegendaryVoidRecoveryMixin",
+		"LegendaryTridentMixin",
+		"PlayerHeadDropMixin",
+		"LegendaryTridentDamageMixin",
+		"LegendaryTridentWaterCritMixin",
+		"ShapedRecipeValidationMixin",
+		"ShapelessRecipeValidationMixin",
+		"TransmuteRecipeValidationMixin",
+		"WardenHeartDropMixin",
+		"LegendaryFallDamageMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "NPN",
+    "AEA",
+    "PDP"
+  ],
+  "key": {
+    "N": "minecraft:nether_star",
+    "P": "minecraft:player_head",
+    "A": "minecraft:enchanted_golden_apple",
+    "E": "minecraft:netherite_block",
+    "D": "minecraft:dragon_breath"
+  },
+  "result": {
+    "id": "minecraft:nether_star",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": {
+        "text": "God Core",
+        "color": "light_purple",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "Used to craft the most powerful legendary equipment.",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_model_data": {
+        "strings": ["god_core"]
+      },
+      "minecraft:enchantment_glint_override": true,
+      "minecraft:custom_data": {
+        "firstmod_item": "god_core"
+      }
+    }
+  }
+}

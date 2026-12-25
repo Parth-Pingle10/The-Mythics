@@ -1,0 +1,43 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "TCT",
+    "NDN",
+    "NNN"
+  ],
+  "key": {
+    "T": "minecraft:netherite_upgrade_smithing_template",
+    "C": "minecraft:diamond",
+    "N": "minecraft:netherite_ingot",
+    "D": "minecraft:diamond_leggings"
+  },
+  "result": {
+    "id": "minecraft:netherite_leggings",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Legendary Leggings",
+        "color": "#6366F1",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "Grants Speed I. Upgraded to Speed II with Dragon Crown.",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:enchantments": {
+        "minecraft:protection": 5
+      },
+      "minecraft:unbreakable": {},
+      "minecraft:damage_resistant": {
+        "types": "#minecraft:is_explosion"
+      },
+      "minecraft:custom_data": {
+        "firstmod_legendary_id": "legendary_leggings"
+      }
+    }
+  }
+}

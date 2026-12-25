@@ -1,0 +1,38 @@
+
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "NHN",
+    "OBO",
+    "ORO"
+  ],
+  "key": {
+    "N": "minecraft:netherite_ingot",
+    "H": "minecraft:heavy_core",
+    "O": "minecraft:ominous_trial_key",
+    "B": "minecraft:echo_shard",
+    "R": "minecraft:breeze_rod"
+  },
+  "result": {
+    "id": "minecraft:mace",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Breach Mace",
+        "color": "#14B8A6",
+        "italic": false
+      },
+      "minecraft:enchantments": {
+        "minecraft:breach": 5
+      },
+      "minecraft:unbreakable": {},
+      "minecraft:damage_resistant": {
+        "types": "#firstmod:legendary_resistant"
+      },
+      "minecraft:custom_data": {
+        "firstmod_legendary_id": "breach_mace"
+      }
+    }
+  }
+}
