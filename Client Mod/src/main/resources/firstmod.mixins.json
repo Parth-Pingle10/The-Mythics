@@ -15,7 +15,6 @@
 		"LegendaryVoidRecoveryMixin",
 		"LegendaryTridentMixin",
 		"PlayerHeadDropMixin",
-		"MannequinHeadDropMixin",
 		"LegendaryTridentDamageMixin",
 		"LegendaryTridentWaterCritMixin",
 		"ShapedRecipeValidationMixin",

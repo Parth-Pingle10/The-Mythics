@@ -2,6 +2,7 @@
 package com.parth.firstmod.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 
@@ -15,13 +16,16 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.model.geom.PartPose;
 
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+
+import org.joml.Vector3f;
 
 public class DragonCrownRenderer implements ArmorRenderer {
 
@@ -31,77 +35,47 @@ public class DragonCrownRenderer implements ArmorRenderer {
                     "textures/entity/equipment/humanoid/technoblade_style_crown_armor.png"
             );
 
+    private static final float TEX_WIDTH = 64.0F;
+    private static final float TEX_HEIGHT = 32.0F;
+    private static final float PIXEL_TO_WORLD = 1.0F / 16.0F;
+
     public static final ModelLayerLocation MODEL_LAYER =
             new ModelLayerLocation(
                     Identifier.fromNamespaceAndPath("firstmod", "dragon_crown"),
                     "main"
             );
 
-    private final ModelPart crown;
+    // UV regions on technoblade_style_crown_armor.png (64x32), all opaque
+    private static final UvRect UV_FRONT_BAND = new UvRect(8, 10, 16, 15);
+    private static final UvRect UV_BACK_BAND = new UvRect(24, 10, 32, 15);
+    private static final UvRect UV_RIGHT_BAND = new UvRect(0, 10, 8, 15);
+    private static final UvRect UV_LEFT_BAND = new UvRect(16, 10, 24, 15);
+    private static final UvRect UV_BLUE_GEM = new UvRect(13, 12, 14, 14);
+    private static final UvRect UV_GOLD_FACE = new UvRect(9, 1, 15, 7);
+    private static final UvRect UV_TOP_GOLD = new UvRect(10, 2, 14, 6);
+
+    private record UvRect(float u0, float v0, float u1, float v1) {
+        UvRect {
+            u0 /= TEX_WIDTH;
+            v0 /= TEX_HEIGHT;
+            u1 /= TEX_WIDTH;
+            v1 /= TEX_HEIGHT;
+        }
+    }
 
     public DragonCrownRenderer(ModelPart crown) {
-        this.crown = crown;
     }
 
     public static LayerDefinition createLayer() {
-
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
-
-        // Circular crown band
         root.addOrReplaceChild(
                 "crown_band",
                 CubeListBuilder.create()
                         .texOffs(0, 0)
-                        .addBox(-4.5F, -9.0F, -4.5F, 9.0F, 2.0F, 9.0F),
+                        .addBox(-4.65F, -10.10F, -4.65F, 9.3F, 2.2F, 9.3F),
                 PartPose.ZERO
         );
-
-        // Front crown point
-        root.addOrReplaceChild(
-                "front_point",
-                CubeListBuilder.create()
-                        .texOffs(0, 12)
-                        .addBox(-1.0F, -13.0F, -4.5F, 2.0F, 4.0F, 2.0F),
-                PartPose.ZERO
-        );
-
-        // Back crown point
-        root.addOrReplaceChild(
-                "back_point",
-                CubeListBuilder.create()
-                        .texOffs(8, 12)
-                        .addBox(-1.0F, -13.0F, 2.5F, 2.0F, 4.0F, 2.0F),
-                PartPose.ZERO
-        );
-
-        // Left crown point
-        root.addOrReplaceChild(
-                "left_point",
-                CubeListBuilder.create()
-                        .texOffs(16, 12)
-                        .addBox(-4.5F, -13.0F, -1.0F, 2.0F, 4.0F, 2.0F),
-                PartPose.ZERO
-        );
-
-        // Right crown point
-        root.addOrReplaceChild(
-                "right_point",
-                CubeListBuilder.create()
-                        .texOffs(24, 12)
-                        .addBox(2.5F, -13.0F, -1.0F, 2.0F, 4.0F, 2.0F),
-                PartPose.ZERO
-        );
-
-        // Front jewel
-        root.addOrReplaceChild(
-                "front_jewel",
-                CubeListBuilder.create()
-                        .texOffs(32, 12)
-                        .addBox(-1.0F, -10.0F, -5.0F, 2.0F, 2.0F, 1.0F),
-                PartPose.ZERO
-        );
-
         return LayerDefinition.create(mesh, 64, 32);
     }
 
@@ -123,29 +97,202 @@ public class DragonCrownRenderer implements ArmorRenderer {
             int light,
             HumanoidModel<HumanoidRenderState> contextModel
     ) {
-
         if (slot != EquipmentSlot.HEAD) {
             return;
         }
 
         poseStack.pushPose();
-
-        // Position crown relative to player's head
         contextModel.head.translateAndRotate(poseStack);
 
-        // Slightly enlarge the crown
-        poseStack.scale(1.0F, 0.75F, 1.0F);
-
-        collector.submitModelPart(
-                crown,
+        collector.submitCustomGeometry(
                 poseStack,
                 RenderTypes.entityCutout(TEXTURE, false),
-                light,
-                0,
-                null
+                (pose, buffer) -> renderCrownGeometry(pose, buffer, light)
         );
 
         poseStack.popPose();
+    }
+
+    private static void renderCrownGeometry(PoseStack.Pose pose, VertexConsumer buffer, int light) {
+        // Hugs the player's head (+/-4.0, top -8.0) with no visible gap
+        float outer = 4.65F;
+        float inner = 4.02F;
+        float yBottom = -7.90F;
+        float yBandTop = -10.10F;
+
+        // Hollow 4-wall crown band
+        addTexturedBox(pose, buffer, light, -outer, yBandTop, -outer, outer, yBottom, -inner,
+                UV_FRONT_BAND, UV_GOLD_FACE, UV_GOLD_FACE, UV_GOLD_FACE, UV_TOP_GOLD, UV_GOLD_FACE);
+        addTexturedBox(pose, buffer, light, -outer, yBandTop, inner, outer, yBottom, outer,
+                UV_GOLD_FACE, UV_BACK_BAND, UV_GOLD_FACE, UV_GOLD_FACE, UV_TOP_GOLD, UV_GOLD_FACE);
+        addTexturedBox(pose, buffer, light, -outer, yBandTop, -inner, -inner, yBottom, inner,
+                UV_GOLD_FACE, UV_GOLD_FACE, UV_RIGHT_BAND, UV_GOLD_FACE, UV_TOP_GOLD, UV_GOLD_FACE);
+        addTexturedBox(pose, buffer, light, inner, yBandTop, -inner, outer, yBottom, inner,
+                UV_GOLD_FACE, UV_GOLD_FACE, UV_GOLD_FACE, UV_LEFT_BAND, UV_TOP_GOLD, UV_GOLD_FACE);
+
+        // Raised front blue/cyan gem, clearly visible from the front
+        addTexturedBox(pose, buffer, light, -0.85F, -9.70F, -4.90F, 0.85F, -8.30F, -outer,
+                UV_BLUE_GEM, UV_TOP_GOLD, UV_BLUE_GEM, UV_BLUE_GEM, UV_BLUE_GEM, UV_BLUE_GEM);
+
+        // 4 main cardinal peaks (front, back, right, left)
+        addCardinalPeak(pose, buffer, light, 0.0F, -1.25F, -0.60F, -outer, -inner, yBandTop, true);
+        addCardinalPeak(pose, buffer, light, 0.0F, 1.25F, 0.60F, inner, outer, yBandTop, true);
+        addCardinalPeak(pose, buffer, light, -outer, -inner, -1.25F, 1.25F, -0.60F, yBandTop, false);
+        addCardinalPeak(pose, buffer, light, inner, outer, -1.25F, 1.25F, 0.60F, yBandTop, false);
+
+        // 4 corner peaks (visible on both front and side views)
+        addCornerPeak(pose, buffer, light, -outer, -3.25F, -outer, -3.25F, yBandTop, -1.0F, -1.0F);
+        addCornerPeak(pose, buffer, light, 3.25F, outer, -outer, -3.25F, yBandTop, 1.0F, -1.0F);
+        addCornerPeak(pose, buffer, light, -outer, -3.25F, 3.25F, outer, yBandTop, -1.0F, 1.0F);
+        addCornerPeak(pose, buffer, light, 3.25F, outer, 3.25F, outer, yBandTop, 1.0F, 1.0F);
+    }
+
+    private static void addCardinalPeak(
+            PoseStack.Pose pose,
+            VertexConsumer buffer,
+            int light,
+            float a0,
+            float a1,
+            float tipHalf,
+            float b0,
+            float b1,
+            float yBase,
+            boolean alongZ
+    ) {
+        float yMid = yBase - 1.50F;
+        float yTop = yMid - 1.20F;
+        if (alongZ) {
+            addUniformBox(pose, buffer, light, -Math.abs(a1), yMid, b0, Math.abs(a1), yBase, b1, UV_GOLD_FACE, UV_TOP_GOLD);
+            addUniformBox(pose, buffer, light, -Math.abs(tipHalf), yTop, b0, Math.abs(tipHalf), yMid, b1, UV_GOLD_FACE, UV_TOP_GOLD);
+        } else {
+            addUniformBox(pose, buffer, light, a0, yMid, -1.25F, a1, yBase, 1.25F, UV_GOLD_FACE, UV_TOP_GOLD);
+            addUniformBox(pose, buffer, light, a0, yTop, -0.60F, a1, yMid, 0.60F, UV_GOLD_FACE, UV_TOP_GOLD);
+        }
+    }
+
+    private static void addCornerPeak(
+            PoseStack.Pose pose,
+            VertexConsumer buffer,
+            int light,
+            float x0,
+            float x1,
+            float z0,
+            float z1,
+            float yBase,
+            float signX,
+            float signZ
+    ) {
+        float yMid = yBase - 1.20F;
+        float yTop = yMid - 1.00F;
+        addUniformBox(pose, buffer, light, x0, yMid, z0, x1, yBase, z1, UV_GOLD_FACE, UV_TOP_GOLD);
+
+        float tx0 = signX < 0 ? x0 : x1 - 0.85F;
+        float tx1 = signX < 0 ? x0 + 0.85F : x1;
+        float tz0 = signZ < 0 ? z0 : z1 - 0.85F;
+        float tz1 = signZ < 0 ? z0 + 0.85F : z1;
+        addUniformBox(pose, buffer, light, tx0, yTop, tz0, tx1, yMid, tz1, UV_GOLD_FACE, UV_TOP_GOLD);
+    }
+
+    private static void addUniformBox(
+            PoseStack.Pose pose,
+            VertexConsumer buffer,
+            int light,
+            float x0,
+            float y0,
+            float z0,
+            float x1,
+            float y1,
+            float z1,
+            UvRect sideUv,
+            UvRect capUv
+    ) {
+        addTexturedBox(pose, buffer, light, x0, y0, z0, x1, y1, z1, sideUv, sideUv, sideUv, sideUv, capUv, capUv);
+    }
+
+    private static void addTexturedBox(
+            PoseStack.Pose pose,
+            VertexConsumer buffer,
+            int light,
+            float x0,
+            float y0,
+            float z0,
+            float x1,
+            float y1,
+            float z1,
+            UvRect north,
+            UvRect south,
+            UvRect west,
+            UvRect east,
+            UvRect up,
+            UvRect down
+    ) {
+        float wx0 = x0 * PIXEL_TO_WORLD;
+        float wy0 = y0 * PIXEL_TO_WORLD;
+        float wz0 = z0 * PIXEL_TO_WORLD;
+        float wx1 = x1 * PIXEL_TO_WORLD;
+        float wy1 = y1 * PIXEL_TO_WORLD;
+        float wz1 = z1 * PIXEL_TO_WORLD;
+
+        Vector3f pos = new Vector3f();
+        Vector3f norm = new Vector3f();
+
+        // -Z (North / Front)
+        emitQuad(pose, buffer, light, pos, norm,
+                wx0, wy0, wz0, wx0, wy1, wz0, wx1, wy1, wz0, wx1, wy0, wz0,
+                north, 0.0F, 0.0F, -1.0F);
+        // +Z (South / Back)
+        emitQuad(pose, buffer, light, pos, norm,
+                wx1, wy0, wz1, wx1, wy1, wz1, wx0, wy1, wz1, wx0, wy0, wz1,
+                south, 0.0F, 0.0F, 1.0F);
+        // -X (West / Right)
+        emitQuad(pose, buffer, light, pos, norm,
+                wx0, wy0, wz1, wx0, wy1, wz1, wx0, wy1, wz0, wx0, wy0, wz0,
+                west, -1.0F, 0.0F, 0.0F);
+        // +X (East / Left)
+        emitQuad(pose, buffer, light, pos, norm,
+                wx1, wy0, wz0, wx1, wy1, wz0, wx1, wy1, wz1, wx1, wy0, wz1,
+                east, 1.0F, 0.0F, 0.0F);
+        // -Y (Up / Top)
+        emitQuad(pose, buffer, light, pos, norm,
+                wx0, wy0, wz1, wx0, wy0, wz0, wx1, wy0, wz0, wx1, wy0, wz1,
+                up, 0.0F, -1.0F, 0.0F);
+        // +Y (Down / Bottom)
+        emitQuad(pose, buffer, light, pos, norm,
+                wx0, wy1, wz0, wx0, wy1, wz1, wx1, wy1, wz1, wx1, wy1, wz0,
+                down, 0.0F, 1.0F, 0.0F);
+    }
+
+    private static void emitQuad(
+            PoseStack.Pose pose,
+            VertexConsumer buffer,
+            int light,
+            Vector3f pos,
+            Vector3f norm,
+            float x0, float y0, float z0,
+            float x1, float y1, float z1,
+            float x2, float y2, float z2,
+            float x3, float y3, float z3,
+            UvRect uv,
+            float nx, float ny, float nz
+    ) {
+        pose.transformNormal(nx, ny, nz, norm);
+        emitVertex(pose, buffer, light, pos, x0, y0, z0, uv.u0, uv.v0, norm);
+        emitVertex(pose, buffer, light, pos, x1, y1, z1, uv.u0, uv.v1, norm);
+        emitVertex(pose, buffer, light, pos, x2, y2, z2, uv.u1, uv.v1, norm);
+        emitVertex(pose, buffer, light, pos, x3, y3, z3, uv.u1, uv.v0, norm);
+    }
+
+    private static void emitVertex(
+            PoseStack.Pose pose,
+            VertexConsumer buffer,
+            int light,
+            Vector3f pos,
+            float x, float y, float z,
+            float u, float v,
+            Vector3f norm
+    ) {
+        pose.pose().transformPosition(x, y, z, pos);
+        buffer.addVertex(pos.x, pos.y, pos.z, -1, u, v, OverlayTexture.NO_OVERLAY, light, norm.x, norm.y, norm.z);
     }
 }
 
