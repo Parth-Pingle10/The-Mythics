@@ -1,35 +1,35 @@
-# Legendary Equipment
+# The Mythics (Client Mod)
 
-A Minecraft Fabric mod that adds powerful legendary armor, weapons, special crafting cores, unique item ownership, death recovery, and custom consumables.
+The client-side (and singleplayer/LAN) Minecraft `26.4` Fabric mod for **The Mythics**. Provides custom client-side rendering (including the 3D Dragon Crown model) and built-in custom item textures, while remaining fully compatible with `Server Mod`.
+
+## Client-Side vs. Server-Side Responsibilities
+- **Client-Side (`The-Mythics-Client.jar`):** Renders the custom 3D Dragon Crown armor model (`DragonCrownRenderer` via `DragonCrownArmorLayerMixin`) and includes built-in item model dispatchers (`assets/minecraft/items/*.json`) so custom Mythics textures appear without needing the external resource pack.
+- **Server-Side (`The-Mythics-Server.jar`):** In multiplayer, the dedicated server remains authoritative for all gameplay logic, crafting validation, ownership, recovery, and drops. Vanilla clients can join a `Server Mod` server without installing `Client Mod` (using the server resource pack instead).
 
 ## Features
 
-- 11 legendary equipment items.
-- Five special crafting cores.
-- Dragon Crown with passive powers.
+- Custom 3D Dragon Crown rendering and built-in Mythics item textures.
+- Full singleplayer/LAN support for all 12 legendary items and 5 crafting cores.
+- Dragon Crown with passive powers (+10 bonus hearts and armor upgrades).
 - Stackable Golden Head with custom effects.
-- Modified Golden Apple crafting recipe.
-- Server-wide uniqueness: only one of each legendary item can be claimed.
-- Legendary item transfer after PvP deaths.
-- Recovery after non-PvP deaths.
-- Recovery location for dropped legendary items that are about to despawn.
+- Modified Golden Apple and Netherite Ingot crafting recipes.
+- World-wide uniqueness, PvP transfer, and death/void/despawn recovery (in singleplayer).
 
 ## Requirements
 
 - Minecraft 26.4
 - Fabric Loader 0.20.1 or newer
-- Fabric API compatible with Minecraft 26.4
+- Fabric API 0.169.4+26.4 (compatible with Minecraft 26.4)
 - Java 25 or newer
 
 ## Installation
 
-1. Install Fabric Loader for Minecraft 26.4.
-2. Install Fabric API compatible with your Minecraft version.
-3. Download the mod JAR.
-4. Place the JAR inside your Minecraft `mods` folder.
-5. Launch Minecraft using the Fabric profile.
+1. Install Fabric Loader (`>=0.20.1`) for Minecraft 26.4.
+2. Install Fabric API (`0.169.4+26.4`) into `.minecraft/mods/`.
+3. Place `The-Mythics-Client.jar` (or `Client Mod/build/libs/firstmod-1.0.0.jar`) inside `.minecraft/mods/`.
+4. Launch Minecraft using the Fabric profile.
 
-For multiplayer, install the mod on the server and on every connecting client.
+> **Multiplayer Note:** If you are joining a `Server Mod` dedicated server, installing `Client Mod` is optional—vanilla clients can join using the server's MC-Packs resource pack.
 
 ## Crafting Recipes
 
