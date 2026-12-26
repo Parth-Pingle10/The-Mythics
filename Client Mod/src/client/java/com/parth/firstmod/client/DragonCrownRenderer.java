@@ -51,7 +51,9 @@ public class DragonCrownRenderer implements ArmorRenderer {
     private static final UvRect UV_RIGHT_BAND = new UvRect(0, 10, 8, 15);
     private static final UvRect UV_LEFT_BAND = new UvRect(16, 10, 24, 15);
     private static final UvRect UV_BLUE_GEM = new UvRect(13, 12, 14, 14);
+    private static final UvRect UV_RED_GEM = new UvRect(19, 12, 21, 14);
     private static final UvRect UV_GOLD_FACE = new UvRect(9, 1, 15, 7);
+    private static final UvRect UV_DARK_GOLD = new UvRect(24, 14, 32, 16);
     private static final UvRect UV_TOP_GOLD = new UvRect(10, 2, 14, 6);
 
     private record UvRect(float u0, float v0, float u1, float v1) {
@@ -114,59 +116,80 @@ public class DragonCrownRenderer implements ArmorRenderer {
     }
 
     private static void renderCrownGeometry(PoseStack.Pose pose, VertexConsumer buffer, int light) {
-        // Hugs the player's head (+/-4.0, top -8.0) with no visible gap
-        float outer = 4.65F;
-        float inner = 4.02F;
-        float yBottom = -7.90F;
-        float yBandTop = -10.10F;
+        // Seated directly on top of the player's head (+/-4.0, top -8.0)
+        float outer = 4.35F;
+        float inner = 3.75F;
+        float yBottom = -7.85F;
+        float yTrimTop = -8.30F;
+        float yBandTop = -9.65F;
+
+        // Seated lower gold trim ring
+        addTexturedBox(pose, buffer, light, -4.45F, yTrimTop, -4.45F, 4.45F, yBottom, -inner,
+                UV_DARK_GOLD, UV_DARK_GOLD, UV_DARK_GOLD, UV_DARK_GOLD, UV_TOP_GOLD, UV_DARK_GOLD);
+        addTexturedBox(pose, buffer, light, -4.45F, yTrimTop, inner, 4.45F, yBottom, 4.45F,
+                UV_DARK_GOLD, UV_DARK_GOLD, UV_DARK_GOLD, UV_DARK_GOLD, UV_TOP_GOLD, UV_DARK_GOLD);
+        addTexturedBox(pose, buffer, light, -4.45F, yTrimTop, -inner, -inner, yBottom, inner,
+                UV_DARK_GOLD, UV_DARK_GOLD, UV_DARK_GOLD, UV_DARK_GOLD, UV_TOP_GOLD, UV_DARK_GOLD);
+        addTexturedBox(pose, buffer, light, inner, yTrimTop, -inner, 4.45F, yBottom, inner,
+                UV_DARK_GOLD, UV_DARK_GOLD, UV_DARK_GOLD, UV_DARK_GOLD, UV_TOP_GOLD, UV_DARK_GOLD);
 
         // Hollow 4-wall crown band
-        addTexturedBox(pose, buffer, light, -outer, yBandTop, -outer, outer, yBottom, -inner,
+        addTexturedBox(pose, buffer, light, -outer, yBandTop, -outer, outer, yTrimTop, -inner,
                 UV_FRONT_BAND, UV_GOLD_FACE, UV_GOLD_FACE, UV_GOLD_FACE, UV_TOP_GOLD, UV_GOLD_FACE);
-        addTexturedBox(pose, buffer, light, -outer, yBandTop, inner, outer, yBottom, outer,
+        addTexturedBox(pose, buffer, light, -outer, yBandTop, inner, outer, yTrimTop, outer,
                 UV_GOLD_FACE, UV_BACK_BAND, UV_GOLD_FACE, UV_GOLD_FACE, UV_TOP_GOLD, UV_GOLD_FACE);
-        addTexturedBox(pose, buffer, light, -outer, yBandTop, -inner, -inner, yBottom, inner,
+        addTexturedBox(pose, buffer, light, -outer, yBandTop, -inner, -inner, yTrimTop, inner,
                 UV_GOLD_FACE, UV_GOLD_FACE, UV_RIGHT_BAND, UV_GOLD_FACE, UV_TOP_GOLD, UV_GOLD_FACE);
-        addTexturedBox(pose, buffer, light, inner, yBandTop, -inner, outer, yBottom, inner,
+        addTexturedBox(pose, buffer, light, inner, yBandTop, -inner, outer, yTrimTop, inner,
                 UV_GOLD_FACE, UV_GOLD_FACE, UV_GOLD_FACE, UV_LEFT_BAND, UV_TOP_GOLD, UV_GOLD_FACE);
 
-        // Raised front blue/cyan gem, clearly visible from the front
-        addTexturedBox(pose, buffer, light, -0.85F, -9.70F, -4.90F, 0.85F, -8.30F, -outer,
-                UV_BLUE_GEM, UV_TOP_GOLD, UV_BLUE_GEM, UV_BLUE_GEM, UV_BLUE_GEM, UV_BLUE_GEM);
+        // Raised front gold bezel and prominent blue gem
+        addUniformBox(pose, buffer, light, -1.25F, -9.95F, -4.58F, 1.25F, -8.05F, -outer, UV_DARK_GOLD, UV_TOP_GOLD);
+        addUniformBox(pose, buffer, light, -0.90F, -9.60F, -4.82F, 0.90F, -8.35F, -4.56F, UV_BLUE_GEM, UV_BLUE_GEM);
 
-        // 4 main cardinal peaks (front, back, right, left)
-        addCardinalPeak(pose, buffer, light, 0.0F, -1.25F, -0.60F, -outer, -inner, yBandTop, true);
-        addCardinalPeak(pose, buffer, light, 0.0F, 1.25F, 0.60F, inner, outer, yBandTop, true);
-        addCardinalPeak(pose, buffer, light, -outer, -inner, -1.25F, 1.25F, -0.60F, yBandTop, false);
-        addCardinalPeak(pose, buffer, light, inner, outer, -1.25F, 1.25F, 0.60F, yBandTop, false);
+        // Side and back decorative gems
+        addUniformBox(pose, buffer, light, -4.56F, -9.45F, -0.65F, -outer, -8.50F, 0.65F, UV_RED_GEM, UV_RED_GEM);
+        addUniformBox(pose, buffer, light, outer, -9.45F, -0.65F, 4.56F, -8.50F, 0.65F, UV_RED_GEM, UV_RED_GEM);
+        addUniformBox(pose, buffer, light, -0.65F, -9.45F, outer, 0.65F, -8.50F, 4.56F, UV_RED_GEM, UV_RED_GEM);
 
-        // 4 corner peaks (visible on both front and side views)
-        addCornerPeak(pose, buffer, light, -outer, -3.25F, -outer, -3.25F, yBandTop, -1.0F, -1.0F);
-        addCornerPeak(pose, buffer, light, 3.25F, outer, -outer, -3.25F, yBandTop, 1.0F, -1.0F);
-        addCornerPeak(pose, buffer, light, -outer, -3.25F, 3.25F, outer, yBandTop, -1.0F, 1.0F);
-        addCornerPeak(pose, buffer, light, 3.25F, outer, 3.25F, outer, yBandTop, 1.0F, 1.0F);
+        // 4 tall cardinal royal peaks (front, back, right, left)
+        addCardinalPeak(pose, buffer, light, -outer, -inner, yBandTop, true);
+        addCardinalPeak(pose, buffer, light, inner, outer, yBandTop, true);
+        addCardinalPeak(pose, buffer, light, -outer, -inner, yBandTop, false);
+        addCardinalPeak(pose, buffer, light, inner, outer, yBandTop, false);
+
+        // 4 medium corner royal peaks (creates 8-peak crown silhouette with valleys)
+        addCornerPeak(pose, buffer, light, -outer, -2.75F, -outer, -2.75F, yBandTop, -1.0F, -1.0F);
+        addCornerPeak(pose, buffer, light, 2.75F, outer, -outer, -2.75F, yBandTop, 1.0F, -1.0F);
+        addCornerPeak(pose, buffer, light, -outer, -2.75F, 2.75F, outer, yBandTop, -1.0F, 1.0F);
+        addCornerPeak(pose, buffer, light, 2.75F, outer, 2.75F, outer, yBandTop, 1.0F, 1.0F);
     }
 
     private static void addCardinalPeak(
             PoseStack.Pose pose,
             VertexConsumer buffer,
             int light,
-            float a0,
-            float a1,
-            float tipHalf,
-            float b0,
-            float b1,
+            float wallMin,
+            float wallMax,
             float yBase,
             boolean alongZ
     ) {
-        float yMid = yBase - 1.50F;
-        float yTop = yMid - 1.20F;
+        float yTier1 = yBase - 1.50F;
+        float yTier2 = yTier1 - 1.40F;
+        float yTier3 = yTier2 - 1.10F;
+        float yFinial = yTier3 - 0.35F;
+        float wallCenter = (wallMin + wallMax) * 0.5F;
+
         if (alongZ) {
-            addUniformBox(pose, buffer, light, -Math.abs(a1), yMid, b0, Math.abs(a1), yBase, b1, UV_GOLD_FACE, UV_TOP_GOLD);
-            addUniformBox(pose, buffer, light, -Math.abs(tipHalf), yTop, b0, Math.abs(tipHalf), yMid, b1, UV_GOLD_FACE, UV_TOP_GOLD);
+            addUniformBox(pose, buffer, light, -1.40F, yTier1, wallMin, 1.40F, yBase, wallMax, UV_GOLD_FACE, UV_TOP_GOLD);
+            addUniformBox(pose, buffer, light, -0.90F, yTier2, wallMin, 0.90F, yTier1, wallMax, UV_GOLD_FACE, UV_TOP_GOLD);
+            addUniformBox(pose, buffer, light, -0.45F, yTier3, wallMin, 0.45F, yTier2, wallMax, UV_GOLD_FACE, UV_TOP_GOLD);
+            addUniformBox(pose, buffer, light, -0.58F, yFinial, wallCenter - 0.40F, 0.58F, yTier3, wallCenter + 0.40F, UV_DARK_GOLD, UV_TOP_GOLD);
         } else {
-            addUniformBox(pose, buffer, light, a0, yMid, -1.25F, a1, yBase, 1.25F, UV_GOLD_FACE, UV_TOP_GOLD);
-            addUniformBox(pose, buffer, light, a0, yTop, -0.60F, a1, yMid, 0.60F, UV_GOLD_FACE, UV_TOP_GOLD);
+            addUniformBox(pose, buffer, light, wallMin, yTier1, -1.40F, wallMax, yBase, 1.40F, UV_GOLD_FACE, UV_TOP_GOLD);
+            addUniformBox(pose, buffer, light, wallMin, yTier2, -0.90F, wallMax, yTier1, 0.90F, UV_GOLD_FACE, UV_TOP_GOLD);
+            addUniformBox(pose, buffer, light, wallMin, yTier3, -0.45F, wallMax, yTier2, 0.45F, UV_GOLD_FACE, UV_TOP_GOLD);
+            addUniformBox(pose, buffer, light, wallCenter - 0.40F, yFinial, -0.58F, wallCenter + 0.40F, yTier3, 0.58F, UV_DARK_GOLD, UV_TOP_GOLD);
         }
     }
 
@@ -182,15 +205,22 @@ public class DragonCrownRenderer implements ArmorRenderer {
             float signX,
             float signZ
     ) {
-        float yMid = yBase - 1.20F;
-        float yTop = yMid - 1.00F;
+        float yMid = yBase - 1.70F;
+        float yTop = yMid - 1.20F;
+        float yFinial = yTop - 0.30F;
         addUniformBox(pose, buffer, light, x0, yMid, z0, x1, yBase, z1, UV_GOLD_FACE, UV_TOP_GOLD);
 
-        float tx0 = signX < 0 ? x0 : x1 - 0.85F;
-        float tx1 = signX < 0 ? x0 + 0.85F : x1;
-        float tz0 = signZ < 0 ? z0 : z1 - 0.85F;
-        float tz1 = signZ < 0 ? z0 + 0.85F : z1;
+        float tx0 = signX < 0 ? x0 : x1 - 0.95F;
+        float tx1 = signX < 0 ? x0 + 0.95F : x1;
+        float tz0 = signZ < 0 ? z0 : z1 - 0.95F;
+        float tz1 = signZ < 0 ? z0 + 0.95F : z1;
         addUniformBox(pose, buffer, light, tx0, yTop, tz0, tx1, yMid, tz1, UV_GOLD_FACE, UV_TOP_GOLD);
+
+        float fx0 = signX < 0 ? x0 - 0.08F : x1 - 1.03F;
+        float fx1 = signX < 0 ? x0 + 1.03F : x1 + 0.08F;
+        float fz0 = signZ < 0 ? z0 - 0.08F : z1 - 1.03F;
+        float fz1 = signZ < 0 ? z0 + 1.03F : z1 + 0.08F;
+        addUniformBox(pose, buffer, light, fx0, yFinial, fz0, fx1, yTop, fz1, UV_DARK_GOLD, UV_TOP_GOLD);
     }
 
     private static void addUniformBox(
