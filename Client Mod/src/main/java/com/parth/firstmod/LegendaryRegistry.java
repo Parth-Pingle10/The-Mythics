@@ -55,7 +55,13 @@ public class LegendaryRegistry extends SavedData {
                             .forGetter(registry -> registry.recoveryY),
 
                     Codec.DOUBLE.optionalFieldOf("recovery_z", 0.5)
-                            .forGetter(registry -> registry.recoveryZ)
+                            .forGetter(registry -> registry.recoveryZ),
+
+                    Codec.BOOL.optionalFieldOf("weapons_enabled", false)
+                            .forGetter(registry -> registry.weaponsEnabled),
+
+                    Codec.BOOL.optionalFieldOf("armor_upgrade_enabled", false)
+                            .forGetter(registry -> registry.armorUpgradeEnabled)
 
             ).apply(instance, LegendaryRegistry::new));
 
@@ -98,6 +104,10 @@ public class LegendaryRegistry extends SavedData {
     private double recoveryY = 64.0;
     private double recoveryZ = 0.5;
 
+    // Admin feature toggles (default false to preserve existing behavior until enabled).
+    private boolean weaponsEnabled = false;
+    private boolean armorUpgradeEnabled = false;
+
     public LegendaryRegistry() {
     }
 
@@ -115,7 +125,9 @@ public class LegendaryRegistry extends SavedData {
             String recoveryDimension,
             double recoveryX,
             double recoveryY,
-            double recoveryZ
+            double recoveryZ,
+            boolean weaponsEnabled,
+            boolean armorUpgradeEnabled
     ) {
         this.claimedIds.addAll(claimedIds);
         this.owners.putAll(owners);
@@ -137,6 +149,8 @@ public class LegendaryRegistry extends SavedData {
         this.recoveryX = recoveryX;
         this.recoveryY = recoveryY;
         this.recoveryZ = recoveryZ;
+        this.weaponsEnabled = weaponsEnabled;
+        this.armorUpgradeEnabled = armorUpgradeEnabled;
     }
 
     private static Map<String, List<ItemStack>> copyPending(
@@ -314,6 +328,28 @@ public class LegendaryRegistry extends SavedData {
 
     public double getRecoveryZ() {
         return recoveryZ;
+    }
+
+    public boolean areWeaponsEnabled() {
+        return weaponsEnabled;
+    }
+
+    public void setWeaponsEnabled(boolean enabled) {
+        if (this.weaponsEnabled != enabled) {
+            this.weaponsEnabled = enabled;
+            setDirty();
+        }
+    }
+
+    public boolean isArmorUpgradeEnabled() {
+        return armorUpgradeEnabled;
+    }
+
+    public void setArmorUpgradeEnabled(boolean enabled) {
+        if (this.armorUpgradeEnabled != enabled) {
+            this.armorUpgradeEnabled = enabled;
+            setDirty();
+        }
     }
 
     // Read the unique legendary ID from an item.

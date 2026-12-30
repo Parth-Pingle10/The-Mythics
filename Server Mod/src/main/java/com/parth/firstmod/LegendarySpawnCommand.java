@@ -28,7 +28,23 @@ public final class LegendarySpawnCommand {
                 (dispatcher, registryAccess, environment) -> {
 
                     dispatcher.register(
+                            Commands.literal("mythics")
+                                    .then(Commands.literal("ult")
+                                            .executes(context -> {
+                                                ServerPlayer player = context.getSource().getPlayerOrException();
+                                                WeaponAbilitiesManager.handleCommandUltimate(player);
+                                                return Command.SINGLE_SUCCESS;
+                                            }))
+                    );
+
+                    dispatcher.register(
                             Commands.literal("Mythics")
+                                    .then(Commands.literal("ult")
+                                            .executes(context -> {
+                                                ServerPlayer player = context.getSource().getPlayerOrException();
+                                                WeaponAbilitiesManager.handleCommandUltimate(player);
+                                                return Command.SINGLE_SUCCESS;
+                                            }))
                                     .requires(Commands.hasPermission(
                                             new PermissionCheck.Require(
                                                     new Permission.HasCommandLevel(
@@ -113,6 +129,15 @@ public final class LegendarySpawnCommand {
 
                                             .then(Commands.literal("warden_heart")
                                                     .executes(context -> give(context, "warden_heart")))
+
+                                            .then(Commands.literal("ravager_heart")
+                                                    .executes(context -> give(context, "ravager_heart")))
+
+                                            .then(Commands.literal("gale_heart")
+                                                    .executes(context -> give(context, "gale_heart")))
+
+                                            .then(Commands.literal("player_tracker")
+                                                    .executes(context -> give(context, "player_tracker")))
 
                                             .then(Commands.literal("mythics_guide")
                                                     .executes(context -> give(context, "mythics_guide")))
@@ -231,9 +256,90 @@ public final class LegendarySpawnCommand {
                                             .then(Commands.literal("god_mace")
                                                     .executes(context -> resetClaim(context, "god_mace")))
                                     )
+
+                                    // ADMIN FEATURE TOGGLES
+                                    .then(Commands.literal("admin")
+                                            .executes(LegendarySpawnCommand::showAdminStatus)
+                                            .then(Commands.literal("status")
+                                                    .executes(LegendarySpawnCommand::showAdminStatus))
+                                            .then(Commands.literal("weapons")
+                                                    .executes(LegendarySpawnCommand::showWeaponsStatus)
+                                                    .then(Commands.literal("status")
+                                                            .executes(LegendarySpawnCommand::showWeaponsStatus))
+                                                    .then(Commands.literal("on")
+                                                            .executes(context -> setWeaponsEnabled(context, true)))
+                                                    .then(Commands.literal("off")
+                                                            .executes(context -> setWeaponsEnabled(context, false))))
+                                            .then(Commands.literal("armor-upgrade")
+                                                    .executes(LegendarySpawnCommand::showArmorUpgradeStatus)
+                                                    .then(Commands.literal("status")
+                                                            .executes(LegendarySpawnCommand::showArmorUpgradeStatus))
+                                                    .then(Commands.literal("on")
+                                                            .executes(context -> setArmorUpgradeEnabled(context, true)))
+                                                    .then(Commands.literal("off")
+                                                            .executes(context -> setArmorUpgradeEnabled(context, false))))
+                                    )
                     );
                 }
         );
+    }
+
+    private static int showAdminStatus(CommandContext<CommandSourceStack> context) {
+        LegendaryRegistry registry = LegendaryRegistry.get(context.getSource().getServer());
+        String weaponsState = registry.areWeaponsEnabled() ? "ON" : "OFF";
+        String armorState = registry.isArmorUpgradeEnabled() ? "ON" : "OFF";
+        context.getSource().sendSuccess(
+                () -> Component.literal(
+                        "The Mythics Admin Settings — Weapons: " + weaponsState
+                                + " | Armor-Upgrade: " + armorState
+                ),
+                false
+        );
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int showWeaponsStatus(CommandContext<CommandSourceStack> context) {
+        LegendaryRegistry registry = LegendaryRegistry.get(context.getSource().getServer());
+        String state = registry.areWeaponsEnabled() ? "ON" : "OFF";
+        context.getSource().sendSuccess(
+                () -> Component.literal("Mythics Weapon Passives & Ultimates are currently " + state + "."),
+                false
+        );
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int setWeaponsEnabled(CommandContext<CommandSourceStack> context, boolean enabled) {
+        var server = context.getSource().getServer();
+        LegendaryRegistry registry = LegendaryRegistry.get(server);
+        registry.setWeaponsEnabled(enabled);
+        WeaponUltimateNetworking.syncAllPlayers(server);
+        String state = enabled ? "ON" : "OFF";
+        context.getSource().sendSuccess(
+                () -> Component.literal("Mythics Weapon Passives & Ultimates set to " + state + "."),
+                true
+        );
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int showArmorUpgradeStatus(CommandContext<CommandSourceStack> context) {
+        LegendaryRegistry registry = LegendaryRegistry.get(context.getSource().getServer());
+        String state = registry.isArmorUpgradeEnabled() ? "ON" : "OFF";
+        context.getSource().sendSuccess(
+                () -> Component.literal("Vanilla Diamond-to-Netherite Armor-Upgrade is currently " + state + "."),
+                false
+        );
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int setArmorUpgradeEnabled(CommandContext<CommandSourceStack> context, boolean enabled) {
+        LegendaryRegistry registry = LegendaryRegistry.get(context.getSource().getServer());
+        registry.setArmorUpgradeEnabled(enabled);
+        String state = enabled ? "ON (vanilla Diamond-to-Netherite smithing allowed)" : "OFF (vanilla Diamond-to-Netherite smithing blocked)";
+        context.getSource().sendSuccess(
+                () -> Component.literal("Vanilla Diamond-to-Netherite Armor-Upgrade set to " + state + "."),
+                true
+        );
+        return Command.SINGLE_SUCCESS;
     }
 
     private static int setRecoverySpawn(CommandContext<CommandSourceStack> context)
@@ -316,6 +422,57 @@ public final class LegendarySpawnCommand {
             context.getSource().sendSuccess(
                     () -> Component.literal(
                             "Gave Mythics Guide to " + player.getName().getString() + "."
+                    ),
+                    true
+            );
+            return Command.SINGLE_SUCCESS;
+        }
+
+        if ("ravager_heart".equals(id)) {
+            ItemStack heart = ModItems.createRavagerHeart();
+            if (!player.getInventory().add(heart)) {
+                context.getSource().sendFailure(
+                        Component.literal("Your inventory is full. Make space first.")
+                );
+                return 0;
+            }
+            context.getSource().sendSuccess(
+                    () -> Component.literal(
+                            "Gave Ravager's Heart to " + player.getName().getString() + "."
+                    ),
+                    true
+            );
+            return Command.SINGLE_SUCCESS;
+        }
+
+        if ("gale_heart".equals(id)) {
+            ItemStack heart = ModItems.createGaleHeart();
+            if (!player.getInventory().add(heart)) {
+                context.getSource().sendFailure(
+                        Component.literal("Your inventory is full. Make space first.")
+                );
+                return 0;
+            }
+            context.getSource().sendSuccess(
+                    () -> Component.literal(
+                            "Gave Gale's Heart to " + player.getName().getString() + "."
+                    ),
+                    true
+            );
+            return Command.SINGLE_SUCCESS;
+        }
+
+        if ("player_tracker".equals(id)) {
+            ItemStack tracker = ModItems.createPlayerTracker();
+            if (!player.getInventory().add(tracker)) {
+                context.getSource().sendFailure(
+                        Component.literal("Your inventory is full. Make space first.")
+                );
+                return 0;
+            }
+            context.getSource().sendSuccess(
+                    () -> Component.literal(
+                            "Gave Player Tracker to " + player.getName().getString() + "."
                     ),
                     true
             );
@@ -485,6 +642,9 @@ public final class LegendarySpawnCommand {
                             "italic": false
                           }
                         ],
+                        "minecraft:custom_model_data": {
+                          "strings": ["warden_heart"]
+                        },
                         "minecraft:enchantment_glint_override": true,
                         "minecraft:custom_data": {
                           "firstmod_item": "warden_heart"

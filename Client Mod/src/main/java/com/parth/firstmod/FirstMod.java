@@ -19,6 +19,9 @@ public class FirstMod implements ModInitializer {
 	public void onInitialize() {
 		ModItems.initialize();
 		DragonCrownPowers.initialize();
+		WeaponUltimateNetworking.initialize();
+		WeaponAbilitiesManager.initialize();
+		PlayerTrackerManager.initialize();
 		LegendarySpawnCommand.initialize();
 
 

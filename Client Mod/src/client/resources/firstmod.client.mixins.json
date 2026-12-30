@@ -5,7 +5,8 @@
 	"client": [
 		"ExampleClientMixin",
 		"DragonCrownArmorLayerMixin",
-		"ItemSpriteCutoutMixin"
+		"ItemSpriteCutoutMixin",
+		"SpearAttackMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

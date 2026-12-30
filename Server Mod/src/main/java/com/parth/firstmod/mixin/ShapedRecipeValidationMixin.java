@@ -122,9 +122,19 @@ public abstract class ShapedRecipeValidationMixin {
         }
 
         return switch (legendaryId) {
-            case "legendary_sword", "legendary_axe", "legendary_spear" ->
+            case "legendary_sword" ->
                     ModItems.isWeaponCore(input.getItem(1, 0))
                             && firstmod$hasOnlyOrdinaryItemsExcept(input, 1);
+
+            case "legendary_axe" ->
+                    ModItems.isWeaponCore(input.getItem(1, 0))
+                            && ModItems.isRavagerHeart(input.getItem(1, 2))
+                            && firstmod$hasOnlyOrdinaryItemsExcept(input, 1, 7);
+
+            case "legendary_spear" ->
+                    ModItems.isWeaponCore(input.getItem(1, 0))
+                            && ModItems.isGaleHeart(input.getItem(1, 2))
+                            && firstmod$hasOnlyOrdinaryItemsExcept(input, 1, 7);
 
             case "legendary_helmet", "legendary_chestplate", "legendary_leggings", "legendary_boots" ->
                     ModItems.isArmorCore(input.getItem(1, 0))

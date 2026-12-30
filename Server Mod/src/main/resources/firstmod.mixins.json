@@ -21,7 +21,13 @@
 		"ShapelessRecipeValidationMixin",
 		"TransmuteRecipeValidationMixin",
 		"WardenHeartDropMixin",
-		"LegendaryFallDamageMixin"
+		"MobHeartDropMixin",
+		"CustomHeartNameMixin",
+		"LegendaryFallDamageMixin",
+		"WeaponCombatMixin",
+		"SpearLungeExhaustionMixin",
+		"SmithingUpgradeMixin",
+		"ItemCombinerMenuAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

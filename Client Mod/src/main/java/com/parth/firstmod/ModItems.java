@@ -8,6 +8,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.ItemLore;
 
 import java.util.List;
@@ -27,6 +28,9 @@ public final class ModItems {
     public static final String GOLDEN_HEAD_ID = "golden_head";
     public static final String DRAGON_CROWN_ID = "dragon_crown";
     public static final String WARDEN_HEART_ID = "warden_heart";
+    public static final String RAVAGER_HEART_ID = "ravager_heart";
+    public static final String GALE_HEART_ID = "gale_heart";
+    public static final String PLAYER_TRACKER_ID = "player_tracker";
 
     private ModItems() {}
 
@@ -110,9 +114,93 @@ public final class ModItems {
                                 .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))
                 ))
         );
+        stack.set(
+                DataComponents.CUSTOM_MODEL_DATA,
+                new CustomModelData(List.of(), List.of(), List.of(WARDEN_HEART_ID), List.of())
+        );
         stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         CompoundTag tag = new CompoundTag();
         tag.putString(CUSTOM_ITEM_TAG, WARDEN_HEART_ID);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        return stack;
+    }
+
+    public static boolean isRavagerHeart(ItemStack stack) {
+        return isMarkedItem(stack, Items.SADDLE, RAVAGER_HEART_ID);
+    }
+
+    public static ItemStack createRavagerHeart() {
+        ItemStack stack = new ItemStack(Items.SADDLE);
+        Component name = Component.literal("Ravager's Heart")
+                .withStyle(style -> style.withColor(ChatFormatting.DARK_RED).withItalic(false));
+        stack.set(DataComponents.ITEM_NAME, name);
+        stack.set(DataComponents.CUSTOM_NAME, name);
+        stack.set(
+                DataComponents.LORE,
+                new ItemLore(List.of(
+                        Component.literal("The beating heart of a beast that knows no fear.")
+                                .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))
+                ))
+        );
+        stack.set(
+                DataComponents.CUSTOM_MODEL_DATA,
+                new CustomModelData(List.of(), List.of(), List.of(RAVAGER_HEART_ID), List.of())
+        );
+        stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        CompoundTag tag = new CompoundTag();
+        tag.putString(CUSTOM_ITEM_TAG, RAVAGER_HEART_ID);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        return stack;
+    }
+
+    public static boolean isGaleHeart(ItemStack stack) {
+        return isMarkedItem(stack, Items.WIND_CHARGE, GALE_HEART_ID);
+    }
+
+    public static ItemStack createGaleHeart() {
+        ItemStack stack = new ItemStack(Items.WIND_CHARGE);
+        Component name = Component.literal("Gale's Heart")
+                .withStyle(style -> style.withColor(ChatFormatting.AQUA).withItalic(false));
+        stack.set(DataComponents.ITEM_NAME, name);
+        stack.set(DataComponents.CUSTOM_NAME, name);
+        stack.set(
+                DataComponents.LORE,
+                new ItemLore(List.of(
+                        Component.literal("The essence of an untamed wind, faster than the eye can follow.")
+                                .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))
+                ))
+        );
+        stack.set(
+                DataComponents.CUSTOM_MODEL_DATA,
+                new CustomModelData(List.of(), List.of(), List.of(GALE_HEART_ID), List.of())
+        );
+        stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        CompoundTag tag = new CompoundTag();
+        tag.putString(CUSTOM_ITEM_TAG, GALE_HEART_ID);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        return stack;
+    }
+
+    public static boolean isPlayerTracker(ItemStack stack) {
+        return isMarkedItem(stack, Items.COMPASS, PLAYER_TRACKER_ID);
+    }
+
+    public static ItemStack createPlayerTracker() {
+        ItemStack stack = new ItemStack(Items.COMPASS);
+        Component name = Component.literal("Player Tracker")
+                .withStyle(style -> style.withColor(ChatFormatting.GOLD).withItalic(false));
+        stack.set(DataComponents.ITEM_NAME, name);
+        stack.set(DataComponents.CUSTOM_NAME, name);
+        stack.set(
+                DataComponents.LORE,
+                new ItemLore(List.of(
+                        Component.literal("Right-click to track an online player for 5 minutes.")
+                                .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))
+                ))
+        );
+        stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        CompoundTag tag = new CompoundTag();
+        tag.putString(CUSTOM_ITEM_TAG, PLAYER_TRACKER_ID);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         return stack;
     }
@@ -149,6 +237,45 @@ public final class ModItems {
                 && !stack.isEmpty()
                 && stack.is(Items.NETHERITE_BOOTS)
                 && "legendary_boots".equals(LegendaryRegistry.getLegendaryId(stack));
+    }
+
+    public static boolean isLegendarySword(ItemStack stack) {
+        return stack != null
+                && !stack.isEmpty()
+                && stack.is(Items.NETHERITE_SWORD)
+                && "legendary_sword".equals(LegendaryRegistry.getLegendaryId(stack));
+    }
+
+    public static boolean isLegendaryAxe(ItemStack stack) {
+        return stack != null
+                && !stack.isEmpty()
+                && stack.is(Items.NETHERITE_AXE)
+                && "legendary_axe".equals(LegendaryRegistry.getLegendaryId(stack));
+    }
+
+    public static boolean isLegendarySpear(ItemStack stack) {
+        return stack != null
+                && !stack.isEmpty()
+                && stack.is(Items.NETHERITE_SPEAR)
+                && "legendary_spear".equals(LegendaryRegistry.getLegendaryId(stack));
+    }
+
+    public static boolean isLegendaryMace(ItemStack stack) {
+        if (stack == null || stack.isEmpty() || !stack.is(Items.MACE)) {
+            return false;
+        }
+        String id = LegendaryRegistry.getLegendaryId(stack);
+        return "density_mace".equals(id)
+                || "breach_mace".equals(id)
+                || "god_mace".equals(id);
+    }
+
+    public static String getUltimateWeaponKey(ItemStack stack) {
+        if (isLegendarySword(stack)) return "sword";
+        if (isLegendaryAxe(stack)) return "axe";
+        if (isLegendaryMace(stack)) return "mace";
+        if (isLegendarySpear(stack)) return "spear";
+        return "";
     }
 
     public static boolean isSpecialItem(ItemStack stack) {

@@ -173,9 +173,11 @@ public final class MythicsGuideBook {
         return Component.empty()
                 .append(heading("E. Special Items\n\n"))
                 .append(colored("Warden's Heart\n", ChatFormatting.DARK_PURPLE, true))
-                .append(body("75% drop when a player kills a Warden.\nUsed to craft Armor Core.\n\n"))
-                .append(colored("Netherite Ingot\n", ChatFormatting.DARK_GRAY, true))
-                .append(body("Shapeless: 2 Netherite Scraps + 2 Gold Ingots."));
+                .append(body("75% Warden drop. Crafts Armor Core.\n\n"))
+                .append(colored("Ravager's Heart\n", ChatFormatting.DARK_RED, true))
+                .append(body("15% Ravager drop (Saddle). Crafts Axe.\n\n"))
+                .append(colored("Gale's Heart\n", ChatFormatting.AQUA, true))
+                .append(body("20% Breeze drop (Wind Charge). Crafts Spear."));
     }
 
     private static Component buildSpecialItemsPage2() {

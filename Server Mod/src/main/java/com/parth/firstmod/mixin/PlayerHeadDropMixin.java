@@ -2,6 +2,7 @@ package com.parth.firstmod.mixin;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.PropertyMap;
+import com.parth.firstmod.ModItems;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,13 +19,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.List;
+
 @Mixin(ServerPlayer.class)
 public abstract class PlayerHeadDropMixin {
 
     @Unique
     private boolean firstmod$headDropped;
 
-    @Inject(method = "die", at = @At("HEAD"))
+    @Inject(method = "die", at = @At("TAIL"))
     private void dropVictimPlayerHead(
             DamageSource source,
             CallbackInfo ci
@@ -40,6 +43,19 @@ public abstract class PlayerHeadDropMixin {
 
         // Only drop a head when another player kills this player.
         if (!(killer instanceof ServerPlayer) || killer == victim) {
+            return;
+        }
+
+        // Deduplicate if another loot table / datapack already dropped a fresh Player Head on this death.
+        List<ItemEntity> existingHeads = victim.level().getEntitiesOfClass(
+                ItemEntity.class,
+                victim.getBoundingBox().inflate(3.0),
+                entity -> entity.isAlive()
+                        && entity.getAge() <= 1
+                        && entity.getItem().is(Items.PLAYER_HEAD)
+                        && !ModItems.isGoldenHead(entity.getItem())
+        );
+        if (!existingHeads.isEmpty()) {
             return;
         }
 

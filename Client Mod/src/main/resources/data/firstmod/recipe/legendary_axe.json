@@ -5,13 +5,14 @@
   "pattern": [
     "TWT",
     "NDN",
-    "NNN"
+    "NRN"
   ],
   "key": {
     "T": "minecraft:netherite_upgrade_smithing_template",
     "W": "minecraft:blaze_rod",
     "N": "minecraft:netherite_ingot",
-    "D": "minecraft:diamond_axe"
+    "D": "minecraft:diamond_axe",
+    "R": "minecraft:saddle"
   },
   "result": {
     "id": "minecraft:netherite_axe",

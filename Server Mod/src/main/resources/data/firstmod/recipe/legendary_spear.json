@@ -5,13 +5,14 @@
   "pattern": [
     "TWT",
     "NDN",
-    "NNN"
+    "NGN"
   ],
   "key": {
     "T": "minecraft:netherite_upgrade_smithing_template",
     "W": "minecraft:blaze_rod",
     "N": "minecraft:netherite_ingot",
-    "D": "minecraft:diamond_spear"
+    "D": "minecraft:diamond_spear",
+    "G": "minecraft:wind_charge"
   },
   "result": {
     "id": "minecraft:netherite_spear",

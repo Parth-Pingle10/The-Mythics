@@ -23,5 +23,6 @@ public class FirstModClient implements ClientModInitializer {
 				CROWN_LAYER,
 				DragonCrownRenderer::createLayer
 		);
+		MythicsClientAbilities.initialize();
 	}
 }

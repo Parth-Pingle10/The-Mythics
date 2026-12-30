@@ -1,9 +1,11 @@
 package com.parth.firstmod.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.parth.firstmod.LegendaryTrident;
 
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -14,28 +16,42 @@ import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(TridentItem.class)
+@Mixin(value = TridentItem.class, priority = 900)
 public abstract class LegendaryTridentMixin {
 
-    @Redirect(
-            method = {"use", "releaseUsing"},
+    @ModifyExpressionValue(
+            method = "use",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/entity/player/Player;isInWaterOrRain()Z"
-            ),
-            require = 1
+            )
     )
-    private boolean firstmod$allowRiptideAnywhere(Player player) {
+    private boolean firstmod$allowRiptideUseAnywhere(
+            boolean original,
+            Level level,
+            Player player,
+            InteractionHand hand
+    ) {
+        return original || LegendaryTrident.isLegendary(player.getItemInHand(hand));
+    }
 
-        if (LegendaryTrident.isLegendary(player.getMainHandItem())
-                || LegendaryTrident.isLegendary(player.getOffhandItem())) {
-            return true;
-        }
-
-        return player.isInWaterOrRain();
+    @ModifyExpressionValue(
+            method = "releaseUsing",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/entity/player/Player;isInWaterOrRain()Z"
+            )
+    )
+    private boolean firstmod$allowRiptideReleaseAnywhere(
+            boolean original,
+            ItemStack stack,
+            Level level,
+            LivingEntity entity,
+            int timeLeft
+    ) {
+        return original || LegendaryTrident.isLegendary(stack);
     }
 
     @Inject(
