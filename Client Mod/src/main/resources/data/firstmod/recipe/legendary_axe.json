@@ -23,6 +23,18 @@
         "color": "#FF7A00",
         "italic": false
       },
+      "minecraft:lore": [
+        {
+          "text": "Passive: 10% chance to ignore 50% of the target's armor.",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "Ultimate: Stuns the target for 10 seconds.",
+          "color": "gray",
+          "italic": false
+        }
+      ],
       "minecraft:enchantments": {
         "minecraft:sharpness": 6
       },

@@ -23,6 +23,13 @@
         "color": "#14B8A6",
         "italic": false
       },
+      "minecraft:lore": [
+        {
+          "text": "Ultimate: Double-tap SPACE or /mythics ult to launch ~10 blocks upward (60s cooldown).",
+          "color": "gray",
+          "italic": false
+        }
+      ],
       "minecraft:enchantments": {
         "minecraft:breach": 5
       },

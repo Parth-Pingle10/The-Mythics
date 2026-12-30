@@ -23,6 +23,18 @@
         "color": "#10B981",
         "italic": false
       },
+      "minecraft:lore": [
+        {
+          "text": "Passive: Reduces Lunge hunger cost from 3 bars to 1.5.",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "Ultimate: Impaling Rush - forward dash with impact-based damage (60s cooldown).",
+          "color": "gray",
+          "italic": false
+        }
+      ],
       "minecraft:enchantments": {
         "minecraft:sharpness": 6,
         "minecraft:lunge": 3

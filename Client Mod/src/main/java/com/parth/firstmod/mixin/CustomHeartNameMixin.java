@@ -20,7 +20,12 @@ public abstract class CustomHeartNameMixin {
             ItemStack stack,
             CallbackInfoReturnable<Component> cir
     ) {
-        if (ModItems.isRavagerHeart(stack)) {
+        if (ModItems.isWardenHeart(stack)) {
+            cir.setReturnValue(
+                    Component.literal("Warden's Heart")
+                            .withStyle(style -> style.withColor(ChatFormatting.DARK_PURPLE).withItalic(false))
+            );
+        } else if (ModItems.isRavagerHeart(stack)) {
             cir.setReturnValue(
                     Component.literal("Ravager's Heart")
                             .withStyle(style -> style.withColor(ChatFormatting.DARK_RED).withItalic(false))
@@ -34,6 +39,46 @@ public abstract class CustomHeartNameMixin {
             cir.setReturnValue(
                     Component.literal("Player Tracker")
                             .withStyle(style -> style.withColor(ChatFormatting.GOLD).withItalic(false))
+            );
+        } else if (ModItems.isGoldenHead(stack)) {
+            cir.setReturnValue(
+                    Component.literal("Golden Head")
+                            .withStyle(style -> style.withColor(ChatFormatting.GOLD).withItalic(false))
+            );
+        } else if (ModItems.isWeaponCore(stack)) {
+            cir.setReturnValue(
+                    Component.literal("Weapon Core")
+                            .withStyle(style -> style.withColor(ChatFormatting.RED).withItalic(false))
+            );
+        } else if (ModItems.isArmorCore(stack)) {
+            cir.setReturnValue(
+                    Component.literal("Armor Core")
+                            .withStyle(style -> style.withColor(ChatFormatting.AQUA).withItalic(false))
+            );
+        } else if (ModItems.isDensityCore(stack)) {
+            cir.setReturnValue(
+                    Component.literal("Density Core")
+                            .withStyle(style -> style.withColor(ChatFormatting.LIGHT_PURPLE).withItalic(false))
+            );
+        } else if (ModItems.isBreachCore(stack)) {
+            cir.setReturnValue(
+                    Component.literal("Breach Core")
+                            .withStyle(style -> style.withColor(ChatFormatting.DARK_AQUA).withItalic(false))
+            );
+        } else if (ModItems.isGodCore(stack)) {
+            cir.setReturnValue(
+                    Component.literal("God Core")
+                            .withStyle(style -> style.withColor(ChatFormatting.GOLD).withItalic(false))
+            );
+        } else if (ModItems.isLegendaryCore(stack)) {
+            cir.setReturnValue(
+                    Component.literal("Legendary Core")
+                            .withStyle(style -> style.withColor(ChatFormatting.GOLD).withItalic(false))
+            );
+        } else if (ModItems.isBreezeCore(stack)) {
+            cir.setReturnValue(
+                    Component.literal("Breeze Core")
+                            .withStyle(style -> style.withColor(ChatFormatting.AQUA).withItalic(false))
             );
         }
     }

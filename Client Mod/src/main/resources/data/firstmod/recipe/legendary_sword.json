@@ -23,6 +23,18 @@
         "color": "#FF4D4D",
         "italic": false
       },
+      "minecraft:lore": [
+        {
+          "text": "Passive: 10% chance to apply Wither II.",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "Ultimate: Heart Steal - drains 2 hearts over 10s and heals you.",
+          "color": "gray",
+          "italic": false
+        }
+      ],
       "minecraft:enchantments": {
         "minecraft:sharpness": 6
       },

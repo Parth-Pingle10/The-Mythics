@@ -76,7 +76,12 @@ public abstract class ShapelessRecipeValidationMixin {
             if (stack.is(Items.NETHERITE_HELMET)) {
                 ItemEnchantments enchantments = stack.get(DataComponents.ENCHANTMENTS);
                 if (enchantments != null && !enchantments.isEmpty()) {
-                    resultStack.set(DataComponents.ENCHANTMENTS, enchantments);
+                    ItemEnchantments baseEnchants = resultStack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+                    ItemEnchantments.Mutable merged = new ItemEnchantments.Mutable(baseEnchants);
+                    for (var entry : enchantments.entrySet()) {
+                        merged.upgrade(entry.getKey(), entry.getIntValue());
+                    }
+                    resultStack.set(DataComponents.ENCHANTMENTS, merged.toImmutable());
                 }
                 break;
             }

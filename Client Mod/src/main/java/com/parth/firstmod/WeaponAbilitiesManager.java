@@ -771,8 +771,17 @@ public final class WeaponAbilitiesManager {
             UUID targetId = entry.getKey();
             DrainEffect drain = entry.getValue();
 
-            Entity targetEntity = drain.level().getEntity(targetId);
-            if (!(targetEntity instanceof LivingEntity target) || !target.isAlive()) {
+            Entity targetEntity = null;
+            for (ServerLevel lvl : server.getAllLevels()) {
+                targetEntity = lvl.getEntity(targetId);
+                if (targetEntity != null) {
+                    break;
+                }
+            }
+            if (!(targetEntity instanceof LivingEntity target)
+                    || !target.isAlive()
+                    || target.isRemoved()
+                    || !(target.level() instanceof ServerLevel targetLevel)) {
                 drainIter.remove();
                 continue;
             }
@@ -780,36 +789,44 @@ public final class WeaponAbilitiesManager {
             if (drain.ticksUntilNextPulse() > 1) {
                 entry.setValue(new DrainEffect(
                         drain.casterId(),
-                        drain.level(),
+                        targetLevel,
                         drain.remainingPulses(),
                         drain.ticksUntilNextPulse() - 1
                 ));
                 continue;
             }
 
+            float healthBefore = target.getHealth();
+            int prevInvuln = target.getInvulnerableTime();
+            target.setInvulnerableTime(0);
             target.hurtServer(
-                    drain.level(),
-                    drain.level().damageSources().magic(),
+                    targetLevel,
+                    targetLevel.damageSources().wither(),
                     SWORD_DRAIN_PER_PULSE
             );
-            drain.level().sendParticles(
+            target.setInvulnerableTime(prevInvuln);
+
+            float actualDrained = Math.max(0.0F, healthBefore - target.getHealth());
+            targetLevel.sendParticles(
                     ParticleTypes.CRIMSON_SPORE,
                     target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
                     8, 0.25, 0.35, 0.25, 0.02
             );
 
-            ServerPlayer caster = server.getPlayerList().getPlayer(drain.casterId());
-            if (caster != null && caster.isAlive()) {
-                caster.heal(SWORD_DRAIN_PER_PULSE);
+            if (actualDrained > 0.0F) {
+                ServerPlayer caster = server.getPlayerList().getPlayer(drain.casterId());
+                if (caster != null && caster.isAlive() && !caster.isRemoved()) {
+                    caster.heal(actualDrained);
+                }
             }
 
             int nextPulses = drain.remainingPulses() - 1;
-            if (nextPulses <= 0) {
+            if (nextPulses <= 0 || !target.isAlive()) {
                 drainIter.remove();
             } else {
                 entry.setValue(new DrainEffect(
                         drain.casterId(),
-                        drain.level(),
+                        targetLevel,
                         nextPulses,
                         SWORD_DRAIN_INTERVAL
                 ));

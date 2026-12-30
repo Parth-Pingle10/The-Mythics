@@ -1029,6 +1029,18 @@ public final class LegendarySpawnCommand {
                           "color": "#FF4D4D",
                           "italic": false
                         },
+                        "minecraft:lore": [
+                          {
+                            "text": "Passive: 10% chance to apply Wither II.",
+                            "color": "gray",
+                            "italic": false
+                          },
+                          {
+                            "text": "Ultimate: Heart Steal - drains 2 hearts over 10s and heals you.",
+                            "color": "gray",
+                            "italic": false
+                          }
+                        ],
                         "minecraft:enchantments": {
                           "minecraft:sharpness": 6
                         },
@@ -1053,6 +1065,18 @@ public final class LegendarySpawnCommand {
                           "color": "#FF7A00",
                           "italic": false
                         },
+                        "minecraft:lore": [
+                          {
+                            "text": "Passive: 10% chance to ignore 50% of the target's armor.",
+                            "color": "gray",
+                            "italic": false
+                          },
+                          {
+                            "text": "Ultimate: Stuns the target for 10 seconds.",
+                            "color": "gray",
+                            "italic": false
+                          }
+                        ],
                         "minecraft:enchantments": {
                           "minecraft:sharpness": 6
                         },
@@ -1077,6 +1101,18 @@ public final class LegendarySpawnCommand {
                           "color": "#10B981",
                           "italic": false
                         },
+                        "minecraft:lore": [
+                          {
+                            "text": "Passive: Reduces Lunge hunger cost from 3 bars to 1.5.",
+                            "color": "gray",
+                            "italic": false
+                          },
+                          {
+                            "text": "Ultimate: Impaling Rush - forward dash with impact-based damage (60s cooldown).",
+                            "color": "gray",
+                            "italic": false
+                          }
+                        ],
                         "minecraft:enchantments": {
                           "minecraft:sharpness": 6,
                           "minecraft:lunge": 3
@@ -1102,6 +1138,13 @@ public final class LegendarySpawnCommand {
                           "color": "#A855F7",
                           "italic": false
                         },
+                        "minecraft:lore": [
+                          {
+                            "text": "Ultimate: Double-tap SPACE or /mythics ult to launch ~10 blocks upward (60s cooldown).",
+                            "color": "gray",
+                            "italic": false
+                          }
+                        ],
                         "minecraft:enchantments": {
                           "minecraft:density": 6
                         },
@@ -1126,6 +1169,13 @@ public final class LegendarySpawnCommand {
                           "color": "#14B8A6",
                           "italic": false
                         },
+                        "minecraft:lore": [
+                          {
+                            "text": "Ultimate: Double-tap SPACE or /mythics ult to launch ~10 blocks upward (60s cooldown).",
+                            "color": "gray",
+                            "italic": false
+                          }
+                        ],
                         "minecraft:enchantments": {
                           "minecraft:breach": 5
                         },
@@ -1150,6 +1200,13 @@ public final class LegendarySpawnCommand {
                           "color": "#F43F5E",
                           "italic": false
                         },
+                        "minecraft:lore": [
+                          {
+                            "text": "Ultimate: Double-tap SPACE or /mythics ult to launch ~10 blocks upward (60s cooldown).",
+                            "color": "gray",
+                            "italic": false
+                          }
+                        ],
                         "minecraft:enchantments": {
                           "minecraft:density": 5,
                           "minecraft:breach": 4
