@@ -122,6 +122,7 @@ public abstract class LegendaryItemEntityMixin {
 
         if (recovered) {
             entity.setItem(ItemStack.EMPTY);
+            entity.discard();
             cir.setReturnValue(true);
 
             FirstMod.LOGGER.info(

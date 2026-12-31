@@ -32,7 +32,8 @@ public final class ModItems {
     public static final String GALE_HEART_ID = "gale_heart";
     public static final String PLAYER_TRACKER_ID = "player_tracker";
 
-    private ModItems() {}
+    private ModItems() {
+    }
 
     public static void initialize() {
         FirstMod.LOGGER.info("Initialized server-side vanilla-marked item definitions.");
@@ -105,19 +106,15 @@ public final class ModItems {
         stack.set(
                 DataComponents.CUSTOM_NAME,
                 Component.literal("Warden's Heart")
-                        .withStyle(style -> style.withColor(ChatFormatting.DARK_PURPLE).withItalic(false))
-        );
+                        .withStyle(style -> style.withColor(ChatFormatting.DARK_PURPLE).withItalic(false)));
         stack.set(
                 DataComponents.LORE,
                 new ItemLore(List.of(
                         Component.literal("Rare drop from the Warden. Used to craft Armor Core.")
-                                .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))
-                ))
-        );
+                                .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false)))));
         stack.set(
                 DataComponents.CUSTOM_MODEL_DATA,
-                new CustomModelData(List.of(), List.of(), List.of(WARDEN_HEART_ID), List.of())
-        );
+                new CustomModelData(List.of(), List.of(), List.of(WARDEN_HEART_ID), List.of()));
         stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         CompoundTag tag = new CompoundTag();
         tag.putString(CUSTOM_ITEM_TAG, WARDEN_HEART_ID);
@@ -139,13 +136,10 @@ public final class ModItems {
                 DataComponents.LORE,
                 new ItemLore(List.of(
                         Component.literal("The beating heart of a beast that knows no fear.")
-                                .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))
-                ))
-        );
+                                .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false)))));
         stack.set(
                 DataComponents.CUSTOM_MODEL_DATA,
-                new CustomModelData(List.of(), List.of(), List.of(RAVAGER_HEART_ID), List.of())
-        );
+                new CustomModelData(List.of(), List.of(), List.of(RAVAGER_HEART_ID), List.of()));
         stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         CompoundTag tag = new CompoundTag();
         tag.putString(CUSTOM_ITEM_TAG, RAVAGER_HEART_ID);
@@ -167,13 +161,10 @@ public final class ModItems {
                 DataComponents.LORE,
                 new ItemLore(List.of(
                         Component.literal("The essence of an untamed wind, faster than the eye can follow.")
-                                .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))
-                ))
-        );
+                                .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false)))));
         stack.set(
                 DataComponents.CUSTOM_MODEL_DATA,
-                new CustomModelData(List.of(), List.of(), List.of(GALE_HEART_ID), List.of())
-        );
+                new CustomModelData(List.of(), List.of(), List.of(GALE_HEART_ID), List.of()));
         stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         CompoundTag tag = new CompoundTag();
         tag.putString(CUSTOM_ITEM_TAG, GALE_HEART_ID);
@@ -195,9 +186,7 @@ public final class ModItems {
                 DataComponents.LORE,
                 new ItemLore(List.of(
                         Component.literal("Right-click to track an online player for 5 minutes.")
-                                .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))
-                ))
-        );
+                                .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false)))));
         stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         CompoundTag tag = new CompoundTag();
         tag.putString(CUSTOM_ITEM_TAG, PLAYER_TRACKER_ID);
@@ -271,10 +260,14 @@ public final class ModItems {
     }
 
     public static String getUltimateWeaponKey(ItemStack stack) {
-        if (isLegendarySword(stack)) return "sword";
-        if (isLegendaryAxe(stack)) return "axe";
-        if (isLegendaryMace(stack)) return "mace";
-        if (isLegendarySpear(stack)) return "spear";
+        if (isLegendarySword(stack))
+            return "sword";
+        if (isLegendaryAxe(stack))
+            return "axe";
+        if (isLegendaryMace(stack))
+            return "mace";
+        if (isLegendarySpear(stack))
+            return "spear";
         return "";
     }
 

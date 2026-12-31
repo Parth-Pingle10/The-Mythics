@@ -1,4 +1,3 @@
-
 {
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
@@ -23,6 +22,18 @@
         "color": "#FF4D4D",
         "italic": false
       },
+      "minecraft:lore": [
+        {
+          "text": "Passive: 10% chance to apply Wither II.",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "Ultimate (20 hits): Heart Steal - steals 2 hearts (4 HP) for 30s, then restores both.",
+          "color": "gray",
+          "italic": false
+        }
+      ],
       "minecraft:enchantments": {
         "minecraft:sharpness": 6
       },

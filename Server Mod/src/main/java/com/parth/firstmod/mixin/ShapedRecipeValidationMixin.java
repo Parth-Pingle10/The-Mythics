@@ -1,11 +1,13 @@
 package com.parth.firstmod.mixin;
 
 import com.mojang.authlib.GameProfile;
+import com.parth.firstmod.LegendaryRegistry;
 import com.parth.firstmod.ModItems;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
@@ -37,22 +39,23 @@ public abstract class ShapedRecipeValidationMixin {
     @Final
     private ItemStackTemplate result;
 
-    @Inject(
-            method = "matches(Lnet/minecraft/world/item/crafting/CraftingInput;Lnet/minecraft/world/level/Level;)Z",
-            at = @At("RETURN"),
-            cancellable = true
-    )
+    @Inject(method = "matches(Lnet/minecraft/world/item/crafting/CraftingInput;Lnet/minecraft/world/level/Level;)Z", at = @At("RETURN"), cancellable = true)
     private void firstmod$validateSpecialIngredients(
             CraftingInput input,
             Level level,
-            CallbackInfoReturnable<Boolean> cir
-    ) {
+            CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValue()) {
             return;
         }
 
         CustomData resultData = result.get(DataComponents.CUSTOM_DATA);
         if (resultData == null) {
+            if (level instanceof ServerLevel serverLevel
+                    && result.item().value() == Items.MACE
+                    && !LegendaryRegistry.get(serverLevel.getServer()).isVanillaMaceEnabled()) {
+                cir.setReturnValue(false);
+                return;
+            }
             if (firstmod$hasAnySpecialItem(input)) {
                 cir.setReturnValue(false);
             }
@@ -89,8 +92,7 @@ public abstract class ShapedRecipeValidationMixin {
     @Unique
     private static boolean firstmod$hasOnlyOrdinaryItemsExcept(
             CraftingInput input,
-            int... allowedSpecialSlots
-    ) {
+            int... allowedSpecialSlots) {
         for (int row = 0; row < input.height(); row++) {
             for (int col = 0; col < input.width(); col++) {
                 int idx = row * input.width() + col;
@@ -115,44 +117,43 @@ public abstract class ShapedRecipeValidationMixin {
             String customItemId,
             boolean isLegendaryTrident,
             int resultCount,
-            CraftingInput input
-    ) {
+            CraftingInput input) {
         if (input.width() < 3 || input.height() < 3) {
             return !firstmod$hasAnySpecialItem(input);
         }
 
         return switch (legendaryId) {
             case "legendary_sword" ->
-                    ModItems.isWeaponCore(input.getItem(1, 0))
-                            && firstmod$hasOnlyOrdinaryItemsExcept(input, 1);
+                ModItems.isWeaponCore(input.getItem(1, 0))
+                        && firstmod$hasOnlyOrdinaryItemsExcept(input, 1);
 
             case "legendary_axe" ->
-                    ModItems.isWeaponCore(input.getItem(1, 0))
-                            && ModItems.isRavagerHeart(input.getItem(1, 2))
-                            && firstmod$hasOnlyOrdinaryItemsExcept(input, 1, 7);
+                ModItems.isWeaponCore(input.getItem(1, 0))
+                        && ModItems.isRavagerHeart(input.getItem(1, 2))
+                        && firstmod$hasOnlyOrdinaryItemsExcept(input, 1, 7);
 
             case "legendary_spear" ->
-                    ModItems.isWeaponCore(input.getItem(1, 0))
-                            && ModItems.isGaleHeart(input.getItem(1, 2))
-                            && firstmod$hasOnlyOrdinaryItemsExcept(input, 1, 7);
+                ModItems.isWeaponCore(input.getItem(1, 0))
+                        && ModItems.isGaleHeart(input.getItem(1, 2))
+                        && firstmod$hasOnlyOrdinaryItemsExcept(input, 1, 7);
 
             case "legendary_helmet", "legendary_chestplate", "legendary_leggings", "legendary_boots" ->
-                    ModItems.isArmorCore(input.getItem(1, 0))
-                            && firstmod$hasOnlyOrdinaryItemsExcept(input, 1);
+                ModItems.isArmorCore(input.getItem(1, 0))
+                        && firstmod$hasOnlyOrdinaryItemsExcept(input, 1);
 
             case "density_mace" ->
-                    ModItems.isDensityCore(input.getItem(1, 1))
-                            && firstmod$hasOnlyOrdinaryItemsExcept(input, 4);
+                ModItems.isDensityCore(input.getItem(1, 1))
+                        && firstmod$hasOnlyOrdinaryItemsExcept(input, 4);
 
             case "breach_mace" ->
-                    ModItems.isBreachCore(input.getItem(1, 1))
-                            && firstmod$hasOnlyOrdinaryItemsExcept(input, 4);
+                ModItems.isBreachCore(input.getItem(1, 1))
+                        && firstmod$hasOnlyOrdinaryItemsExcept(input, 4);
 
             case "god_mace" ->
-                    ModItems.isGodCore(input.getItem(1, 0))
-                            && ModItems.isDensityCore(input.getItem(0, 1))
-                            && ModItems.isBreachCore(input.getItem(2, 1))
-                            && firstmod$hasOnlyOrdinaryItemsExcept(input, 1, 3, 5);
+                ModItems.isGodCore(input.getItem(1, 0))
+                        && ModItems.isDensityCore(input.getItem(0, 1))
+                        && ModItems.isBreachCore(input.getItem(2, 1))
+                        && firstmod$hasOnlyOrdinaryItemsExcept(input, 1, 3, 5);
 
             default -> {
                 if (ModItems.WEAPON_CORE_ID.equals(customItemId)) {
@@ -236,8 +237,7 @@ public abstract class ShapedRecipeValidationMixin {
     private static boolean firstmod$isEnchantedBookWithExactLevel(
             ItemStack stack,
             ResourceKey<Enchantment> expectedEnchantment,
-            int expectedLevel
-    ) {
+            int expectedLevel) {
         if (stack == null || stack.isEmpty() || !stack.is(Items.ENCHANTED_BOOK)) {
             return false;
         }

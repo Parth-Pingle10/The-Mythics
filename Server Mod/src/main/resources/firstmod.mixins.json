@@ -27,7 +27,13 @@
 		"WeaponCombatMixin",
 		"SpearLungeExhaustionMixin",
 		"SmithingUpgradeMixin",
-		"ItemCombinerMenuAccessor"
+		"ItemCombinerMenuAccessor",
+		"ThrownTridentLightningMixin",
+		"TridentLightningProtectMixin",
+		"DiscFragmentTooltipMixin",
+		"VanillaAdvancementGuardMixin",
+		"ConsumeItemAdvancementGuardMixin",
+		"PickedUpItemAdvancementGuardMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

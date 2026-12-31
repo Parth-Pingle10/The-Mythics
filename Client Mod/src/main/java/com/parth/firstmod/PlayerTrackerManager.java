@@ -1,32 +1,41 @@
 package com.parth.firstmod;
 
-import com.mojang.brigadier.Command;
+import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.PropertyMap;
 
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.UuidArgument;
-import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -35,11 +44,12 @@ public final class PlayerTrackerManager {
     private PlayerTrackerManager() {}
 
     public static final long TRACK_DURATION_TICKS = 5L * 60L * 20L; // 5 minutes
-    private static final long SELECTION_TIMEOUT_TICKS = 30L * 20L; // 30 seconds
     private static final long UPDATE_INTERVAL_TICKS = 10L;
+    private static final int GUI_ROWS = 6;
+    private static final int GUI_SLOTS = GUI_ROWS * 9;
+    private static final int PLAYER_SLOTS_PER_PAGE = 45;
 
     private static final Map<UUID, TrackingSession> ACTIVE_SESSIONS = new HashMap<>();
-    private static final Map<UUID, Long> PENDING_SELECTIONS = new HashMap<>();
     private static long lastTickUpdate = -1L;
 
     private static final class TrackingSession {
@@ -92,22 +102,8 @@ public final class PlayerTrackerManager {
             return InteractionResult.SUCCESS;
         });
 
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
-                dispatcher.register(
-                        Commands.literal("mythicstrack")
-                                .then(Commands.argument("targetUuid", UuidArgument.uuid())
-                                        .executes(context -> {
-                                            ServerPlayer tracker = context.getSource().getPlayerOrException();
-                                            UUID targetUuid = UuidArgument.getUuid(context, "targetUuid");
-                                            handleTargetSelection(tracker, targetUuid);
-                                            return Command.SINGLE_SUCCESS;
-                                        }))
-                )
-        );
-
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             UUID disconnectedId = handler.getPlayer().getUUID();
-            PENDING_SELECTIONS.remove(disconnectedId);
 
             // If the tracker user logs out, immediately terminate their active session and notify target
             TrackingSession session = ACTIVE_SESSIONS.remove(disconnectedId);
@@ -121,11 +117,27 @@ public final class PlayerTrackerManager {
 
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             ACTIVE_SESSIONS.clear();
-            PENDING_SELECTIONS.clear();
             lastTickUpdate = -1L;
         });
 
         ServerTickEvents.END_SERVER_TICK.register(PlayerTrackerManager::tick);
+    }
+
+    public static void onPlayerKilled(ServerPlayer victim, ServerPlayer killer) {
+        if (victim == null || killer == null || victim == killer) {
+            return;
+        }
+        TrackingSession session = ACTIVE_SESSIONS.get(killer.getUUID());
+        if (session == null || !session.targetId.equals(victim.getUUID())) {
+            return;
+        }
+        ACTIVE_SESSIONS.remove(killer.getUUID());
+        killer.sendSystemMessage(Component.literal(
+                "§6[Mythics] §eTracking ended — you killed §c" + session.targetName + "§e."
+        ));
+        victim.sendSystemMessage(Component.literal(
+                "§6[Mythics] §aYou are no longer being tracked."
+        ));
     }
 
     private static void openTargetSelection(ServerPlayer tracker) {
@@ -134,6 +146,19 @@ public final class PlayerTrackerManager {
             return;
         }
 
+        List<ServerPlayer> candidates = getOnlineCandidates(tracker);
+        if (candidates.isEmpty()) {
+            tracker.sendSystemMessage(Component.literal("§6[Mythics] §cNo valid online player available to track."));
+            return;
+        }
+
+        tracker.openMenu(new SimpleMenuProvider(
+                (containerId, playerInventory, player) -> new PlayerTrackerMenu(containerId, playerInventory, tracker),
+                Component.literal("Player Tracker - Select Target")
+        ));
+    }
+
+    private static List<ServerPlayer> getOnlineCandidates(ServerPlayer tracker) {
         MinecraftServer server = tracker.level().getServer();
         List<ServerPlayer> candidates = new ArrayList<>();
         for (ServerPlayer other : server.getPlayerList().getPlayers()) {
@@ -141,42 +166,15 @@ public final class PlayerTrackerManager {
                 candidates.add(other);
             }
         }
-
-        if (candidates.isEmpty()) {
-            tracker.sendSystemMessage(Component.literal("§6[Mythics] §cNo valid online player available to track."));
-            return;
-        }
-
-        long now = server.getTickCount();
-        PENDING_SELECTIONS.put(tracker.getUUID(), now + SELECTION_TIMEOUT_TICKS);
-
-        tracker.sendSystemMessage(Component.literal("§6[Mythics] §eClick a player to track (5 minutes):"));
-        for (ServerPlayer candidate : candidates) {
-            MutableComponent button = Component.literal("  [▶ " + candidate.getName().getString() + "]")
-                    .withStyle(style -> style
-                            .withColor(ChatFormatting.AQUA)
-                            .withBold(true)
-                            .withClickEvent(new ClickEvent.RunCommand("/mythicstrack " + candidate.getUUID()))
-                            .withHoverEvent(new HoverEvent.ShowText(
-                                    Component.literal("Click to track " + candidate.getName().getString())
-                            )));
-            tracker.sendSystemMessage(button);
-        }
+        candidates.sort(Comparator.comparing(p -> p.getName().getString().toLowerCase(Locale.ROOT)));
+        return candidates;
     }
 
     private static void handleTargetSelection(ServerPlayer tracker, UUID targetUuid) {
         MinecraftServer server = tracker.level().getServer();
         long now = server.getTickCount();
 
-        Long deadline = PENDING_SELECTIONS.get(tracker.getUUID());
-        if (deadline == null || now > deadline) {
-            PENDING_SELECTIONS.remove(tracker.getUUID());
-            tracker.sendSystemMessage(Component.literal("§6[Mythics] §cRight-click your Player Tracker first."));
-            return;
-        }
-
         if (ACTIVE_SESSIONS.containsKey(tracker.getUUID())) {
-            PENDING_SELECTIONS.remove(tracker.getUUID());
             tracker.sendSystemMessage(Component.literal("§6[Mythics] §cYou already have an active tracking session!"));
             return;
         }
@@ -204,7 +202,6 @@ public final class PlayerTrackerManager {
             return;
         }
 
-        PENDING_SELECTIONS.remove(tracker.getUUID());
         trackerStack.shrink(1);
 
         String dimId = target.level().dimension().identifier().toString();
@@ -251,10 +248,6 @@ public final class PlayerTrackerManager {
 
     private static void tick(MinecraftServer server) {
         long now = server.getTickCount();
-
-        if (!PENDING_SELECTIONS.isEmpty()) {
-            PENDING_SELECTIONS.entrySet().removeIf(entry -> now > entry.getValue());
-        }
 
         if (ACTIVE_SESSIONS.isEmpty()) {
             return;
@@ -375,5 +368,153 @@ public final class PlayerTrackerManager {
         long min = totalSec / 60L;
         long sec = totalSec % 60L;
         return min + ":" + (sec < 10 ? "0" + sec : sec);
+    }
+
+    private static final class PlayerTrackerMenu extends ChestMenu {
+        private final SimpleContainer guiContainer;
+        private final UUID[] slotTargets = new UUID[PLAYER_SLOTS_PER_PAGE];
+        private int page = 0;
+        private int totalPages = 1;
+
+        PlayerTrackerMenu(int containerId, Inventory playerInventory, ServerPlayer tracker) {
+            this(containerId, playerInventory, new SimpleContainer(GUI_SLOTS), tracker);
+        }
+
+        private PlayerTrackerMenu(
+                int containerId,
+                Inventory playerInventory,
+                SimpleContainer guiContainer,
+                ServerPlayer tracker
+        ) {
+            super(MenuType.GENERIC_9x6, containerId, playerInventory, guiContainer, GUI_ROWS);
+            this.guiContainer = guiContainer;
+            populatePage(tracker, 0);
+        }
+
+        private void populatePage(ServerPlayer tracker, int requestedPage) {
+            List<ServerPlayer> candidates = getOnlineCandidates(tracker);
+            this.totalPages = Math.max(1, (candidates.size() + PLAYER_SLOTS_PER_PAGE - 1) / PLAYER_SLOTS_PER_PAGE);
+            this.page = Math.max(0, Math.min(requestedPage, this.totalPages - 1));
+
+            for (int i = 0; i < GUI_SLOTS; i++) {
+                this.guiContainer.setItem(i, ItemStack.EMPTY);
+            }
+            for (int i = 0; i < PLAYER_SLOTS_PER_PAGE; i++) {
+                this.slotTargets[i] = null;
+            }
+
+            int start = this.page * PLAYER_SLOTS_PER_PAGE;
+            int end = Math.min(candidates.size(), start + PLAYER_SLOTS_PER_PAGE);
+            for (int i = start; i < end; i++) {
+                int slot = i - start;
+                ServerPlayer candidate = candidates.get(i);
+                this.slotTargets[slot] = candidate.getUUID();
+                this.guiContainer.setItem(slot, createPlayerHeadItem(candidate));
+            }
+
+            ItemStack filler = new ItemStack(Items.GLASS_PANE);
+            filler.set(DataComponents.CUSTOM_NAME, Component.literal(" "));
+            for (int slot = PLAYER_SLOTS_PER_PAGE; slot < GUI_SLOTS; slot++) {
+                this.guiContainer.setItem(slot, filler.copy());
+            }
+
+            if (this.page > 0) {
+                ItemStack prev = new ItemStack(Items.ARROW);
+                prev.set(
+                        DataComponents.CUSTOM_NAME,
+                        Component.literal("Previous Page")
+                                .withStyle(style -> style.withColor(ChatFormatting.YELLOW).withItalic(false))
+                );
+                this.guiContainer.setItem(45, prev);
+            }
+
+            ItemStack pageInfo = new ItemStack(Items.COMPASS);
+            pageInfo.set(
+                    DataComponents.CUSTOM_NAME,
+                    Component.literal("Page " + (this.page + 1) + " / " + this.totalPages)
+                            .withStyle(style -> style.withColor(ChatFormatting.GOLD).withItalic(false))
+            );
+            this.guiContainer.setItem(49, pageInfo);
+
+            if (this.page < this.totalPages - 1) {
+                ItemStack next = new ItemStack(Items.ARROW);
+                next.set(
+                        DataComponents.CUSTOM_NAME,
+                        Component.literal("Next Page")
+                                .withStyle(style -> style.withColor(ChatFormatting.YELLOW).withItalic(false))
+                );
+                this.guiContainer.setItem(53, next);
+            }
+        }
+
+        private static ItemStack createPlayerHeadItem(ServerPlayer candidate) {
+            ItemStack head = new ItemStack(Items.PLAYER_HEAD);
+            GameProfile profile = candidate.getGameProfile();
+            if (profile != null) {
+                PropertyMap properties = profile.properties() != null ? profile.properties() : PropertyMap.EMPTY;
+                GameProfile resolved = new GameProfile(profile.id(), profile.name(), properties);
+                head.set(DataComponents.PROFILE, ResolvableProfile.createResolved(resolved));
+            }
+            head.set(
+                    DataComponents.CUSTOM_NAME,
+                    Component.literal(candidate.getName().getString())
+                            .withStyle(style -> style.withColor(ChatFormatting.AQUA).withItalic(false))
+            );
+            head.set(
+                    DataComponents.LORE,
+                    new ItemLore(List.of(
+                            Component.literal("Click to track this player.")
+                                    .withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))
+                    ))
+            );
+            return head;
+        }
+
+        @Override
+        public boolean stillValid(Player player) {
+            return player.isAlive() && player instanceof ServerPlayer sp && !findHeldTracker(sp).isEmpty();
+        }
+
+        @Override
+        public ItemStack quickMoveStack(Player player, int index) {
+            return ItemStack.EMPTY;
+        }
+
+        @Override
+        public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) {
+            return false;
+        }
+
+        @Override
+        public boolean canDragTo(Slot slot) {
+            return false;
+        }
+
+        @Override
+        public void clicked(int slotId, int button, ContainerInput input, Player player) {
+            this.setCarried(ItemStack.EMPTY);
+            if (!(player instanceof ServerPlayer serverPlayer)) {
+                return;
+            }
+            if (slotId >= 0 && slotId < GUI_SLOTS) {
+                if (slotId == 45 && this.page > 0) {
+                    populatePage(serverPlayer, this.page - 1);
+                    this.broadcastFullState();
+                    return;
+                }
+                if (slotId == 53 && this.page < this.totalPages - 1) {
+                    populatePage(serverPlayer, this.page + 1);
+                    this.broadcastFullState();
+                    return;
+                }
+                if (slotId < PLAYER_SLOTS_PER_PAGE && this.slotTargets[slotId] != null) {
+                    UUID targetUuid = this.slotTargets[slotId];
+                    serverPlayer.closeContainer();
+                    handleTargetSelection(serverPlayer, targetUuid);
+                    return;
+                }
+            }
+            this.broadcastFullState();
+        }
     }
 }

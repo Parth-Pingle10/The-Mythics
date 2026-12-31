@@ -3,7 +3,6 @@ package com.parth.firstmod.mixin;
 import com.parth.firstmod.ModItems;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -33,10 +32,6 @@ public abstract class WardenHeartDropMixin {
         firstmod$wardenHeartDropped = true;
 
         if (!(warden.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
-        if (!(warden.getKillCredit() instanceof ServerPlayer)) {
             return;
         }
 

@@ -30,7 +30,7 @@
           "italic": false
         },
         {
-          "text": "Ultimate: Heart Steal - drains 2 hearts over 10s and heals you.",
+          "text": "Ultimate (20 hits): Heart Steal - steals 2 hearts (4 HP) for 30s, then restores both.",
           "color": "gray",
           "italic": false
         }

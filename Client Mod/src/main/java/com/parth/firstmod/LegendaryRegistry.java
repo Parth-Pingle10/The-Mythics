@@ -60,8 +60,11 @@ public class LegendaryRegistry extends SavedData {
                     Codec.BOOL.optionalFieldOf("weapons_enabled", false)
                             .forGetter(registry -> registry.weaponsEnabled),
 
-                    Codec.BOOL.optionalFieldOf("armor_upgrade_enabled", false)
-                            .forGetter(registry -> registry.armorUpgradeEnabled)
+                    Codec.BOOL.optionalFieldOf("vanilla_upgrade_enabled", false)
+                            .forGetter(registry -> registry.vanillaUpgradeEnabled),
+
+                    Codec.BOOL.optionalFieldOf("vanilla_mace_enabled", false)
+                            .forGetter(registry -> registry.vanillaMaceEnabled)
 
             ).apply(instance, LegendaryRegistry::new));
 
@@ -106,7 +109,8 @@ public class LegendaryRegistry extends SavedData {
 
     // Admin feature toggles (default false to preserve existing behavior until enabled).
     private boolean weaponsEnabled = false;
-    private boolean armorUpgradeEnabled = false;
+    private boolean vanillaUpgradeEnabled = false;
+    private boolean vanillaMaceEnabled = false;
 
     public LegendaryRegistry() {
     }
@@ -127,7 +131,8 @@ public class LegendaryRegistry extends SavedData {
             double recoveryY,
             double recoveryZ,
             boolean weaponsEnabled,
-            boolean armorUpgradeEnabled
+            boolean vanillaUpgradeEnabled,
+            boolean vanillaMaceEnabled
     ) {
         this.claimedIds.addAll(claimedIds);
         this.owners.putAll(owners);
@@ -150,7 +155,8 @@ public class LegendaryRegistry extends SavedData {
         this.recoveryY = recoveryY;
         this.recoveryZ = recoveryZ;
         this.weaponsEnabled = weaponsEnabled;
-        this.armorUpgradeEnabled = armorUpgradeEnabled;
+        this.vanillaUpgradeEnabled = vanillaUpgradeEnabled;
+        this.vanillaMaceEnabled = vanillaMaceEnabled;
     }
 
     private static Map<String, List<ItemStack>> copyPending(
@@ -341,13 +347,24 @@ public class LegendaryRegistry extends SavedData {
         }
     }
 
-    public boolean isArmorUpgradeEnabled() {
-        return armorUpgradeEnabled;
+    public boolean isVanillaUpgradeEnabled() {
+        return vanillaUpgradeEnabled;
     }
 
-    public void setArmorUpgradeEnabled(boolean enabled) {
-        if (this.armorUpgradeEnabled != enabled) {
-            this.armorUpgradeEnabled = enabled;
+    public void setVanillaUpgradeEnabled(boolean enabled) {
+        if (this.vanillaUpgradeEnabled != enabled) {
+            this.vanillaUpgradeEnabled = enabled;
+            setDirty();
+        }
+    }
+
+    public boolean isVanillaMaceEnabled() {
+        return vanillaMaceEnabled;
+    }
+
+    public void setVanillaMaceEnabled(boolean enabled) {
+        if (this.vanillaMaceEnabled != enabled) {
+            this.vanillaMaceEnabled = enabled;
             setDirty();
         }
     }

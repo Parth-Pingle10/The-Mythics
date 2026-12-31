@@ -37,11 +37,12 @@ public abstract class WeaponCombatMixin {
             cir.setReturnValue(false);
             return;
         }
-        if (source.is(DamageTypes.PLAYER_ATTACK)
+        if ((source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.SPEAR))
                 && source.getEntity() instanceof ServerPlayer attacker
+                && source.getDirectEntity() == attacker
                 && WeaponAbilitiesManager.isSpearArmed(attacker)
                 && !WeaponAbilitiesManager.isDashingWithSpear(attacker)
-                && ModItems.isLegendarySpear(attacker.getWeaponItem())) {
+                && ModItems.isLegendarySpear(attacker.getMainHandItem())) {
             cir.setReturnValue(false);
             WeaponAbilitiesManager.handleSpearDashAttack(attacker);
         }
@@ -60,10 +61,13 @@ public abstract class WeaponCombatMixin {
         if (!cir.getReturnValue()) {
             return;
         }
-        if (!source.is(DamageTypes.PLAYER_ATTACK)) {
+        if (!source.is(DamageTypes.PLAYER_ATTACK)
+                && !source.is(DamageTypes.SPEAR)
+                && !source.is(DamageTypes.MACE_SMASH)) {
             return;
         }
-        if (!(source.getEntity() instanceof ServerPlayer attacker)) {
+        if (!(source.getEntity() instanceof ServerPlayer attacker)
+                || source.getDirectEntity() != attacker) {
             return;
         }
         LivingEntity target = (LivingEntity) (Object) this;

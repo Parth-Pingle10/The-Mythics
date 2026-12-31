@@ -118,7 +118,7 @@ public final class ModItems {
                 new CustomModelData(List.of(), List.of(), List.of(WARDEN_HEART_ID), List.of())
         );
         stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
-        stack.set(DataComponents.MAX_STACK_SIZE, 1);
+        stack.set(DataComponents.MAX_STACK_SIZE, 64);
         CompoundTag tag = new CompoundTag();
         tag.putString(CUSTOM_ITEM_TAG, WARDEN_HEART_ID);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
@@ -146,9 +146,8 @@ public final class ModItems {
                 DataComponents.CUSTOM_MODEL_DATA,
                 new CustomModelData(List.of(), List.of(), List.of(RAVAGER_HEART_ID), List.of())
         );
-        stack.set(DataComponents.MAX_STACK_SIZE, 16);
         stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
-        stack.set(DataComponents.MAX_STACK_SIZE, 1);
+        stack.set(DataComponents.MAX_STACK_SIZE, 64);
         CompoundTag tag = new CompoundTag();
         tag.putString(CUSTOM_ITEM_TAG, RAVAGER_HEART_ID);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
@@ -177,7 +176,7 @@ public final class ModItems {
                 new CustomModelData(List.of(), List.of(), List.of(GALE_HEART_ID), List.of())
         );
         stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
-        stack.set(DataComponents.MAX_STACK_SIZE, 1);
+        stack.set(DataComponents.MAX_STACK_SIZE, 64);
         CompoundTag tag = new CompoundTag();
         tag.putString(CUSTOM_ITEM_TAG, GALE_HEART_ID);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
@@ -202,7 +201,6 @@ public final class ModItems {
                 ))
         );
         stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
-        stack.set(DataComponents.MAX_STACK_SIZE, 1);
         CompoundTag tag = new CompoundTag();
         tag.putString(CUSTOM_ITEM_TAG, PLAYER_TRACKER_ID);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));

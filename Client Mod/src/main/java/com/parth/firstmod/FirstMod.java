@@ -22,6 +22,7 @@ public class FirstMod implements ModInitializer {
 		WeaponUltimateNetworking.initialize();
 		WeaponAbilitiesManager.initialize();
 		PlayerTrackerManager.initialize();
+		LegendaryRecoveryManager.initialize();
 		LegendarySpawnCommand.initialize();
 
 

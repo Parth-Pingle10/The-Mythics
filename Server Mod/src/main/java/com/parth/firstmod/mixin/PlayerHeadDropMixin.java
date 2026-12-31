@@ -3,6 +3,7 @@ package com.parth.firstmod.mixin;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.PropertyMap;
 import com.parth.firstmod.ModItems;
+import com.parth.firstmod.PlayerTrackerManager;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,9 +43,11 @@ public abstract class PlayerHeadDropMixin {
         LivingEntity killer = victim.getKillCredit();
 
         // Only drop a head when another player kills this player.
-        if (!(killer instanceof ServerPlayer) || killer == victim) {
+        if (!(killer instanceof ServerPlayer serverKiller) || serverKiller == victim) {
             return;
         }
+
+        PlayerTrackerManager.onPlayerKilled(victim, serverKiller);
 
         // Deduplicate if another loot table / datapack already dropped a fresh Player Head on this death.
         List<ItemEntity> existingHeads = victim.level().getEntitiesOfClass(

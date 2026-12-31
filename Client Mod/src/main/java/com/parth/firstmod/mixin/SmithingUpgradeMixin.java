@@ -48,7 +48,7 @@ public abstract class SmithingUpgradeMixin {
         }
 
         if (this.level instanceof ServerLevel serverLevel
-                && !LegendaryRegistry.get(serverLevel.getServer()).isArmorUpgradeEnabled()
+                && !LegendaryRegistry.get(serverLevel.getServer()).isVanillaUpgradeEnabled()
                 && template.is(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE)) {
             result.setItem(0, ItemStack.EMPTY);
             ci.cancel();

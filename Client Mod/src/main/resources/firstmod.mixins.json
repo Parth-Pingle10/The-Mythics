@@ -28,6 +28,8 @@
 		"SpearLungeExhaustionMixin",
 		"SmithingUpgradeMixin",
 		"ItemCombinerMenuAccessor",
+		"ThrownTridentLightningMixin",
+		"TridentLightningProtectMixin",
 		"DiscFragmentTooltipMixin",
 		"VanillaAdvancementGuardMixin",
 		"ConsumeItemAdvancementGuardMixin",

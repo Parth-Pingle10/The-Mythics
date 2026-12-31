@@ -1,11 +1,13 @@
 package com.parth.firstmod.mixin;
 
 import com.mojang.authlib.GameProfile;
+import com.parth.firstmod.LegendaryRegistry;
 import com.parth.firstmod.ModItems;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
@@ -53,6 +55,12 @@ public abstract class ShapedRecipeValidationMixin {
 
         CustomData resultData = result.get(DataComponents.CUSTOM_DATA);
         if (resultData == null) {
+            if (level instanceof ServerLevel serverLevel
+                    && result.item().value() == Items.MACE
+                    && !LegendaryRegistry.get(serverLevel.getServer()).isVanillaMaceEnabled()) {
+                cir.setReturnValue(false);
+                return;
+            }
             if (firstmod$hasAnySpecialItem(input)) {
                 cir.setReturnValue(false);
             }
@@ -73,62 +81,6 @@ public abstract class ShapedRecipeValidationMixin {
 
         if (!firstmod$validateFirstModRecipe(legendaryId, customItemId, isLegendaryTrident, result.count(), input)) {
             cir.setReturnValue(false);
-        }
-    }
-
-    @Inject(
-            method = "assemble(Lnet/minecraft/world/item/crafting/CraftingInput;)Lnet/minecraft/world/item/ItemStack;",
-            at = @At("RETURN")
-    )
-    private void firstmod$preserveInputEquipmentEnchantments(
-            CraftingInput input,
-            CallbackInfoReturnable<ItemStack> cir
-    ) {
-        ItemStack resultStack = cir.getReturnValue();
-        if (resultStack == null || resultStack.isEmpty()) {
-            return;
-        }
-
-        CustomData resultData = resultStack.get(DataComponents.CUSTOM_DATA);
-        if (resultData == null) {
-            return;
-        }
-
-        var tag = resultData.copyTag();
-        String legendaryId = tag.getStringOr(ModItems.LEGENDARY_ID_TAG, "");
-        boolean isLegendaryTrident = tag.getInt("firstmod_legendary_trident").orElse(0) == 1;
-        if (legendaryId.isEmpty() && !isLegendaryTrident) {
-            return;
-        }
-
-        ItemEnchantments baseEnchants = resultStack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
-        ItemEnchantments.Mutable merged = new ItemEnchantments.Mutable(baseEnchants);
-        boolean changed = false;
-
-        for (ItemStack ingredient : input.items()) {
-            if (ingredient.isEmpty()) {
-                continue;
-            }
-            if (ingredient.is(Items.DIAMOND_HELMET)
-                    || ingredient.is(Items.DIAMOND_CHESTPLATE)
-                    || ingredient.is(Items.DIAMOND_LEGGINGS)
-                    || ingredient.is(Items.DIAMOND_BOOTS)
-                    || ingredient.is(Items.DIAMOND_SWORD)
-                    || ingredient.is(Items.DIAMOND_AXE)
-                    || ingredient.is(Items.DIAMOND_SPEAR)
-                    || ingredient.is(Items.TRIDENT)) {
-                ItemEnchantments inputEnchants = ingredient.get(DataComponents.ENCHANTMENTS);
-                if (inputEnchants != null && !inputEnchants.isEmpty()) {
-                    for (var entry : inputEnchants.entrySet()) {
-                        merged.upgrade(entry.getKey(), entry.getIntValue());
-                        changed = true;
-                    }
-                }
-            }
-        }
-
-        if (changed) {
-            resultStack.set(DataComponents.ENCHANTMENTS, merged.toImmutable());
         }
     }
 

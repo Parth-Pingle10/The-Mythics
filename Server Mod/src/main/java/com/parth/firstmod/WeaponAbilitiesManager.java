@@ -22,6 +22,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwingAnimationType;
 import net.minecraft.world.item.component.SwingAnimation;
@@ -40,15 +43,17 @@ import java.util.UUID;
 
 public final class WeaponAbilitiesManager {
 
-    private WeaponAbilitiesManager() {}
+    private WeaponAbilitiesManager() {
+    }
 
     public static final long COOLDOWN_TICKS = 60L * 20L; // 60 seconds
     public static final int REQUIRED_HITS = 15;
+    public static final int SWORD_REQUIRED_HITS = 20;
     public static final long INACTIVITY_RESET_TICKS = 30L * 20L; // 30 seconds
 
-    private static final int SWORD_DRAIN_PULSES = 10;
-    private static final int SWORD_DRAIN_INTERVAL = 20; // 10 * 20 = 200 ticks (10s)
-    private static final float SWORD_DRAIN_PER_PULSE = 0.4F; // 10 * 0.4 = 4.0 HP (2 hearts)
+    private static final int SWORD_STEAL_DURATION_TICKS = 30 * 20; // 30 seconds
+    private static final float SWORD_STEAL_AMOUNT = 4.0F; // 2 hearts
+    private static final Identifier HEART_STEAL_HEALTH_ID = FirstMod.id("heart_steal_health");
 
     private static final int AXE_STUN_TICKS = 200; // 10 seconds
 
@@ -97,24 +102,32 @@ public final class WeaponAbilitiesManager {
 
     private record DrainEffect(
             UUID casterId,
-            ServerLevel level,
-            int remainingPulses,
-            int ticksUntilNextPulse
-    ) {}
+            long endTick,
+            float targetRemoved,
+            float casterGained) {
+    }
 
     public static void initialize() {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayer joined = handler.getPlayer();
             WeaponUltimateNetworking.syncPlayerState(joined);
-            // Retry state sync a few ticks later on dedicated servers in case channel registration completes after JOIN
+            // Retry state sync a few ticks later on dedicated servers in case channel
+            // registration completes after JOIN
             PENDING_JOIN_SYNC.put(joined.getUUID(), 5);
         });
 
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            UUID id = handler.getPlayer().getUUID();
+            ServerPlayer disconnected = handler.getPlayer();
+            UUID id = disconnected.getUUID();
             ACTIVE_MACE_JUMPS.remove(id);
             ACTIVE_SPEAR_DASHES.remove(id);
             PENDING_JOIN_SYNC.remove(id);
+            AttributeInstance maxHealth = disconnected.getAttribute(Attributes.MAX_HEALTH);
+            if (maxHealth != null && maxHealth.removeModifier(HEART_STEAL_HEALTH_ID)) {
+                if (disconnected.getHealth() > disconnected.getMaxHealth()) {
+                    disconnected.setHealth(disconnected.getMaxHealth());
+                }
+            }
         });
 
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -138,7 +151,8 @@ public final class WeaponAbilitiesManager {
     }
 
     public static boolean isSpearArmed(ServerPlayer player) {
-        if (player == null) return false;
+        if (player == null)
+            return false;
         ChargeState state = CHARGE_STATES.get(player.getUUID());
         return state != null && state.spearArmed;
     }
@@ -193,14 +207,16 @@ public final class WeaponAbilitiesManager {
         WeaponUltimateNetworking.syncPlayerState(player);
     }
 
-    // Keybind (R) handler: Sword, Axe, and Spear arming only. Mace uses double-tap SPACE.
+    // Keybind (R) handler: Sword, Axe, and Spear arming only. Mace uses double-tap
+    // SPACE.
     public static void handleUltimateActivation(ServerPlayer player) {
         if (player == null || !player.isAlive() || player.isSpectator()) {
             return;
         }
         MinecraftServer server = player.level().getServer();
         if (!LegendaryRegistry.get(server).areWeaponsEnabled()) {
-            FirstMod.LOGGER.info("Ultimate activation rejected for {}: weapons admin toggle is OFF.", player.getName().getString());
+            FirstMod.LOGGER.info("Ultimate activation rejected for {}: weapons admin toggle is OFF.",
+                    player.getName().getString());
             sendPrivate(player, "§6[Mythics] §7Weapons disabled.");
             return;
         }
@@ -220,7 +236,8 @@ public final class WeaponAbilitiesManager {
         }
     }
 
-    // Universal server-side /mythics ult command handler (works for vanilla clients)
+    // Universal server-side /mythics ult command handler (works for vanilla
+    // clients)
     public static void handleCommandUltimate(ServerPlayer player) {
         if (player == null || !player.isAlive() || player.isSpectator()) {
             return;
@@ -256,7 +273,7 @@ public final class WeaponAbilitiesManager {
             return;
         }
         if (!state.swordReady) {
-            sendPrivate(player, "§6[Mythics] §cSword: " + state.swordHits + "/" + REQUIRED_HITS);
+            sendPrivate(player, "§6[Mythics] §cSword: " + state.swordHits + "/" + SWORD_REQUIRED_HITS);
             return;
         }
         state.swordArmed = true;
@@ -288,11 +305,11 @@ public final class WeaponAbilitiesManager {
         }
         state.spearArmed = true;
         WeaponUltimateNetworking.syncPlayerState(player);
-        sendPrivate(player, "§6[Mythics] §aSpear armed!");
+        sendPrivate(player, "§6[Mythics] §aUltimate Armed");
     }
 
     public static void onMeleeHit(ServerPlayer attacker, LivingEntity target, ServerLevel level) {
-        if (attacker == null || target == null || !target.isAlive() || attacker == target) {
+        if (attacker == null || target == null || target.isRemoved() || attacker == target) {
             return;
         }
         MinecraftServer server = level.getServer();
@@ -307,7 +324,7 @@ public final class WeaponAbilitiesManager {
         }
         LAST_MELEE_HIT_TICK.put(attacker.getUUID(), now);
 
-        ItemStack weapon = attacker.getWeaponItem();
+        ItemStack weapon = attacker.getMainHandItem();
 
         if (ModItems.isLegendarySword(weapon)) {
             handleSwordHit(attacker, target, level, now);
@@ -330,9 +347,55 @@ public final class WeaponAbilitiesManager {
                 state.swordHits = 0;
                 state.swordInactivityDeadline = 0L;
 
-                ACTIVE_DRAINS.put(
-                        target.getUUID(),
-                        new DrainEffect(attacker.getUUID(), level, SWORD_DRAIN_PULSES, 1)
+                float targetBefore = target.getHealth();
+                if (targetBefore > SWORD_STEAL_AMOUNT) {
+                    target.setHealth(targetBefore - SWORD_STEAL_AMOUNT);
+                } else if (targetBefore > 0.0F) {
+                    int prevInvuln = target.getInvulnerableTime();
+                    target.setInvulnerableTime(0);
+                    target.hurtServer(
+                            level,
+                            level.damageSources().wither(),
+                            targetBefore + target.getAbsorptionAmount() + 10.0F
+                    );
+                    target.setInvulnerableTime(prevInvuln);
+                }
+                float actualTargetRemoved = Math.max(0.0F, targetBefore - target.getHealth());
+
+                float actualCasterGained = 0.0F;
+                if (actualTargetRemoved > 0.0F) {
+                    DrainEffect pending = new DrainEffect(
+                            attacker.getUUID(),
+                            now + SWORD_STEAL_DURATION_TICKS,
+                            actualTargetRemoved,
+                            0.0F
+                    );
+                    ACTIVE_DRAINS.put(target.getUUID(), pending);
+                    syncCasterHeartStealModifier(attacker);
+
+                    float casterBefore = attacker.getHealth();
+                    float casterNewMax = attacker.getMaxHealth();
+                    float healAmount = Math.min(actualTargetRemoved, Math.max(0.0F, casterNewMax - casterBefore));
+                    if (healAmount > 0.0F) {
+                        attacker.setHealth(casterBefore + healAmount);
+                    }
+                    actualCasterGained = Math.max(0.0F, attacker.getHealth() - casterBefore);
+
+                    ACTIVE_DRAINS.put(
+                            target.getUUID(),
+                            new DrainEffect(
+                                    attacker.getUUID(),
+                                    now + SWORD_STEAL_DURATION_TICKS,
+                                    actualTargetRemoved,
+                                    actualCasterGained
+                            )
+                    );
+                }
+
+                level.sendParticles(
+                        ParticleTypes.CRIMSON_SPORE,
+                        target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
+                        12, 0.3, 0.4, 0.3, 0.03
                 );
                 level.playSound(
                         null,
@@ -340,24 +403,23 @@ public final class WeaponAbilitiesManager {
                         SoundEvents.WITHER_SHOOT,
                         SoundSource.PLAYERS,
                         0.8F,
-                        1.2F
-                );
+                        1.2F);
                 sendPrivate(attacker, "§6[Mythics] §cSword Ultimate!");
                 if (target instanceof ServerPlayer targetPlayer) {
                     sendPrivate(targetPlayer, "§6[Mythics] §cHit by Sword Ultimate!");
                 }
             }
         } else if (!state.swordReady) {
-            state.swordHits = Math.min(REQUIRED_HITS, state.swordHits + 1);
-            if (state.swordHits >= REQUIRED_HITS) {
+            state.swordHits = Math.min(SWORD_REQUIRED_HITS, state.swordHits + 1);
+            if (state.swordHits >= SWORD_REQUIRED_HITS) {
                 state.swordReady = true;
                 state.swordInactivityDeadline = 0L;
                 sendPrivate(attacker, "§6[Mythics] §aSword READY!");
             } else {
                 state.swordInactivityDeadline = now + INACTIVITY_RESET_TICKS;
-                if (state.swordHits == 5 || state.swordHits == 10) {
-                    sendPrivate(attacker, "§6[Mythics] §eSword: " + state.swordHits + "/" + REQUIRED_HITS);
-                }
+                attacker.sendOverlayMessage(Component.literal(
+                        "§6[Mythics] §eSword: " + state.swordHits + "/" + SWORD_REQUIRED_HITS
+                ));
             }
         }
 
@@ -393,13 +455,11 @@ public final class WeaponAbilitiesManager {
                         SoundEvents.ANVIL_LAND,
                         SoundSource.PLAYERS,
                         0.7F,
-                        0.7F
-                );
+                        0.7F);
                 level.sendParticles(
                         ParticleTypes.ELECTRIC_SPARK,
                         target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
-                        25, 0.4, 0.5, 0.4, 0.1
-                );
+                        25, 0.4, 0.5, 0.4, 0.1);
 
                 sendPrivate(attacker, "§6[Mythics] §cAxe Ultimate!");
                 if (target instanceof ServerPlayer targetPlayer) {
@@ -414,15 +474,26 @@ public final class WeaponAbilitiesManager {
                 sendPrivate(attacker, "§6[Mythics] §aAxe READY!");
             } else {
                 state.axeInactivityDeadline = now + INACTIVITY_RESET_TICKS;
-                if (state.axeHits == 5 || state.axeHits == 10) {
-                    sendPrivate(attacker, "§6[Mythics] §eAxe: " + state.axeHits + "/" + REQUIRED_HITS);
-                }
+                attacker.sendOverlayMessage(Component.literal(
+                        "§6[Mythics] §eAxe: " + state.axeHits + "/" + REQUIRED_HITS
+                ));
             }
         }
     }
 
     public static void notifyAxeArmorPierce(ServerPlayer attacker) {
         sendPrivate(attacker, "§6[Mythics] §cArmor pierced!");
+    }
+
+    public static void onTridentProjectileHit(ServerPlayer attacker, LivingEntity target, ServerLevel level) {
+        if (attacker == null || target == null || target.isRemoved() || attacker == target) {
+            return;
+        }
+        MinecraftServer server = level.getServer();
+        if (!LegendaryRegistry.get(server).areWeaponsEnabled()) {
+            return;
+        }
+        handleTridentHit(attacker, target, level, server.getTickCount());
     }
 
     private static void handleTridentHit(ServerPlayer attacker, LivingEntity target, ServerLevel level, long now) {
@@ -432,11 +503,11 @@ public final class WeaponAbilitiesManager {
         }
         if (level.getRandom().nextFloat() < 0.10F) {
             EntityType<?> boltType = BuiltInRegistries.ENTITY_TYPE.getValue(
-                    Identifier.withDefaultNamespace("lightning_bolt")
-            );
+                    Identifier.withDefaultNamespace("lightning_bolt"));
             Entity created = boltType.create(level, EntitySpawnReason.TRIGGERED);
             if (created instanceof LightningBolt lightning) {
                 LAST_LIGHTNING_TICK.put(target.getUUID(), now);
+                lightning.addTag("firstmod_trident_lightning");
                 lightning.snapTo(target.getX(), target.getY(), target.getZ());
                 lightning.setCause(attacker);
                 level.addFreshEntity(lightning);
@@ -492,13 +563,11 @@ public final class WeaponAbilitiesManager {
                 SoundEvents.WIND_CHARGE_BURST.value(),
                 SoundSource.PLAYERS,
                 1.0F,
-                1.0F
-        );
+                1.0F);
         level.sendParticles(
                 ParticleTypes.GUST,
                 player.getX(), player.getY(), player.getZ(),
-                3, 0.3, 0.1, 0.3, 0.05
-        );
+                3, 0.3, 0.1, 0.3, 0.05);
         sendPrivate(player, "§6[Mythics] §cMace Ultimate!");
     }
 
@@ -555,12 +624,12 @@ public final class WeaponAbilitiesManager {
         state.spearArmed = false;
         startCooldown(player, "spear");
 
-        // Trigger native Minecraft 26.4 Spear STAB/thrust animation for self and tracking players
+        // Trigger native Minecraft 26.4 Spear STAB/thrust animation for self and
+        // tracking players
         player.swing(
                 InteractionHand.MAIN_HAND,
                 new SwingAnimation(SwingAnimationType.STAB, 10),
-                true
-        );
+                true);
 
         Vec3 rawDir = player.getLookAngle().normalize();
         Vec3 dashDir;
@@ -583,9 +652,8 @@ public final class WeaponAbilitiesManager {
                 SoundEvents.TRIDENT_RIPTIDE_3.value(),
                 SoundSource.PLAYERS,
                 1.0F,
-                1.35F
-        );
-        sendPrivate(player, "§6[Mythics] §cSpear Ultimate!");
+                1.35F);
+        sendPrivate(player, "§6[Mythics] §aUltimate Armed");
 
         // Execute the first tick immediately for instant responsiveness
         if (!stepSpearDash(player, dashState)) {
@@ -625,15 +693,16 @@ public final class WeaponAbilitiesManager {
                     eyeEnd,
                     ClipContext.Block.COLLIDER,
                     ClipContext.Fluid.NONE,
-                    player
-            ));
+                    player));
             if (blockHit.getType() != HitResult.Type.MISS) {
                 stoppedByObstacle = true;
                 break;
             }
 
-            // Slight +0.05 Y clearance avoids false floor collisions when dashing horizontally on ground
-            AABB movedBox = player.getBoundingBox().move(candidateOffset).inflate(-0.02, -0.02, -0.02).move(0.0, 0.05, 0.0);
+            // Slight +0.05 Y clearance avoids false floor collisions when dashing
+            // horizontally on ground
+            AABB movedBox = player.getBoundingBox().move(candidateOffset).inflate(-0.02, -0.02, -0.02).move(0.0, 0.05,
+                    0.0);
             if (!level.noCollision(player, movedBox)) {
                 stoppedByObstacle = true;
                 break;
@@ -643,8 +712,7 @@ public final class WeaponAbilitiesManager {
                 List<LivingEntity> candidates = level.getEntitiesOfClass(
                         LivingEntity.class,
                         movedBox.inflate(0.45),
-                        entity -> entity != player && entity.isAlive() && !entity.isSpectator()
-                );
+                        entity -> entity != player && entity.isAlive() && !entity.isSpectator());
                 if (!candidates.isEmpty()) {
                     hitTarget = candidates.getFirst();
                     lastSafePos = candidatePos;
@@ -663,8 +731,7 @@ public final class WeaponAbilitiesManager {
                     lastSafePos.y,
                     lastSafePos.z,
                     player.getYRot(),
-                    player.getXRot()
-            );
+                    player.getXRot());
             player.setDeltaMovement(dir.scale(0.6));
             player.needsSync = true;
             player.resetFallDistance();
@@ -677,8 +744,7 @@ public final class WeaponAbilitiesManager {
                 level.sendParticles(
                         ParticleTypes.CLOUD,
                         p.x, p.y + 0.9, p.z,
-                        2, 0.1, 0.1, 0.1, 0.01
-                );
+                        2, 0.1, 0.1, 0.1, 0.01);
             }
             dash.distanceTravelled += movedThisTick;
         }
@@ -688,15 +754,13 @@ public final class WeaponAbilitiesManager {
             hitTarget.hurtServer(
                     level,
                     level.damageSources().playerAttack(player),
-                    SPEAR_DASH_RAW_DAMAGE
-            );
+                    SPEAR_DASH_RAW_DAMAGE);
             Vec3 knock = dir.multiply(0.6, 0.0, 0.6);
             hitTarget.push(knock.x, 0.25, knock.z);
             level.sendParticles(
                     ParticleTypes.CRIT,
                     hitTarget.getX(), hitTarget.getY() + hitTarget.getBbHeight() * 0.5, hitTarget.getZ(),
-                    20, 0.35, 0.4, 0.35, 0.15
-            );
+                    20, 0.35, 0.4, 0.35, 0.15);
             if (hitTarget instanceof ServerPlayer targetPlayer) {
                 sendPrivate(targetPlayer, "§6[Mythics] §cHit by Spear Ultimate!");
             }
@@ -771,6 +835,11 @@ public final class WeaponAbilitiesManager {
             UUID targetId = entry.getKey();
             DrainEffect drain = entry.getValue();
 
+            if (now < drain.endTick()) {
+                continue;
+            }
+            drainIter.remove();
+
             Entity targetEntity = null;
             for (ServerLevel lvl : server.getAllLevels()) {
                 targetEntity = lvl.getEntity(targetId);
@@ -778,58 +847,24 @@ public final class WeaponAbilitiesManager {
                     break;
                 }
             }
-            if (!(targetEntity instanceof LivingEntity target)
-                    || !target.isAlive()
-                    || target.isRemoved()
-                    || !(target.level() instanceof ServerLevel targetLevel)) {
-                drainIter.remove();
-                continue;
-            }
-
-            if (drain.ticksUntilNextPulse() > 1) {
-                entry.setValue(new DrainEffect(
-                        drain.casterId(),
-                        targetLevel,
-                        drain.remainingPulses(),
-                        drain.ticksUntilNextPulse() - 1
-                ));
-                continue;
-            }
-
-            float healthBefore = target.getHealth();
-            int prevInvuln = target.getInvulnerableTime();
-            target.setInvulnerableTime(0);
-            target.hurtServer(
-                    targetLevel,
-                    targetLevel.damageSources().wither(),
-                    SWORD_DRAIN_PER_PULSE
-            );
-            target.setInvulnerableTime(prevInvuln);
-
-            float actualDrained = Math.max(0.0F, healthBefore - target.getHealth());
-            targetLevel.sendParticles(
-                    ParticleTypes.CRIMSON_SPORE,
-                    target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
-                    8, 0.25, 0.35, 0.25, 0.02
-            );
-
-            if (actualDrained > 0.0F) {
-                ServerPlayer caster = server.getPlayerList().getPlayer(drain.casterId());
-                if (caster != null && caster.isAlive() && !caster.isRemoved()) {
-                    caster.heal(actualDrained);
+            if (targetEntity instanceof LivingEntity target && target.isAlive() && !target.isRemoved()) {
+                if (drain.targetRemoved() > 0.0F) {
+                    target.setHealth(Math.min(target.getMaxHealth(), target.getHealth() + drain.targetRemoved()));
                 }
             }
 
-            int nextPulses = drain.remainingPulses() - 1;
-            if (nextPulses <= 0 || !target.isAlive()) {
-                drainIter.remove();
-            } else {
-                entry.setValue(new DrainEffect(
-                        drain.casterId(),
-                        targetLevel,
-                        nextPulses,
-                        SWORD_DRAIN_INTERVAL
-                ));
+            ServerPlayer caster = server.getPlayerList().getPlayer(drain.casterId());
+            if (caster != null) {
+                syncCasterHeartStealModifier(caster);
+                if (caster.isAlive() && !caster.isRemoved()) {
+                    if (drain.casterGained() > 0.0F) {
+                        float minHealth = Math.min(caster.getHealth(), 1.0F);
+                        float restored = Math.max(minHealth, caster.getHealth() - drain.casterGained());
+                        caster.setHealth(Math.min(caster.getMaxHealth(), restored));
+                    } else if (caster.getHealth() > caster.getMaxHealth()) {
+                        caster.setHealth(caster.getMaxHealth());
+                    }
+                }
             }
         }
 
@@ -843,7 +878,8 @@ public final class WeaponAbilitiesManager {
             Entity found = null;
             for (ServerLevel level : server.getAllLevels()) {
                 found = level.getEntity(entry.getKey());
-                if (found != null) break;
+                if (found != null)
+                    break;
             }
             if (!(found instanceof LivingEntity living) || !living.isAlive()) {
                 stunIter.remove();
@@ -882,6 +918,31 @@ public final class WeaponAbilitiesManager {
                     || (player.onGround() && now > entry.getValue() - 95L)) {
                 maceIter.remove();
             }
+        }
+    }
+
+    private static void syncCasterHeartStealModifier(ServerPlayer caster) {
+        AttributeInstance maxHealth = caster.getAttribute(Attributes.MAX_HEALTH);
+        if (maxHealth == null) {
+            return;
+        }
+        double totalBonus = 0.0;
+        UUID casterId = caster.getUUID();
+        for (DrainEffect drain : ACTIVE_DRAINS.values()) {
+            if (casterId.equals(drain.casterId())) {
+                totalBonus += drain.targetRemoved();
+            }
+        }
+        if (totalBonus > 0.0 && caster.isAlive() && !caster.isRemoved()) {
+            maxHealth.addOrUpdateTransientModifier(
+                    new AttributeModifier(
+                            HEART_STEAL_HEALTH_ID,
+                            totalBonus,
+                            AttributeModifier.Operation.ADD_VALUE
+                    )
+            );
+        } else {
+            maxHealth.removeModifier(HEART_STEAL_HEALTH_ID);
         }
     }
 }
